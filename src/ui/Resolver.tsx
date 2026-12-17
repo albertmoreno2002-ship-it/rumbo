@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { useGoals, useNow } from '../db/hooks';
+import { useGoals, useLiveQuery, useNow } from '../db/hooks';
 import { completeReminderById, notDoneReminderById, rescheduleReminderById } from '../db/repo';
 import { classify, rescheduleCount } from '../lib/reminders';
 import { fromLocalInput, quickSlots, relativeDue, toLocalInput } from '../lib/format';

@@ -39,6 +39,14 @@ export function parseBackup(text: string): Backup {
     for (const r of rows) {
       if (!r || typeof r !== 'object' || typeof keyOf(t, r as { id?: string; key?: string }) !== 'string') throw new Error(`Hay un registro dañado en «${t}».`);
     }
+    // Los puntos tienen que ser números: un texto o un null rompería la suma del marcador.
+    if (t === 'pointEvents' || t === 'goals' || t === 'habits' || t === 'reminders') {
+      for (const r of rows as Array<Record<string, unknown>>) {
+        const p = r.points;
+        const bad = t === 'pointEvents' ? typeof p !== 'number' || !Number.isFinite(p) : p !== undefined && (typeof p !== 'number' || !Number.isFinite(p));
+        if (bad) throw new Error(`Hay puntos que no son números en «${t}». La copia está dañada.`);
+      }
+    }
     tables[t] = rows as Array<Record<string, unknown>>;
   }
   return { app: 'rumbo', version: 1, exportedAt: Number(b.exportedAt) || 0, tables };

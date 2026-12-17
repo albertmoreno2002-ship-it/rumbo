@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useLiveQuery as useDexieLive } from 'dexie-react-hooks';
+import { getEpoch, subscribeEpoch } from './resume';
 import { db } from './db';
 import { buildTree } from '../lib/progress';
 import { toDayKey, type DayKey } from '../lib/dates';
@@ -7,6 +8,12 @@ import { pendingCount } from '../lib/reminders';
 import type { DayPlan, Goal, Habit, HabitLog, PointEvent, Reminder, Review } from '../lib/types';
 
 const EMPTY: never[] = [];
+
+/** Como useLiveQuery, pero se vuelve a suscribir si la base se reabrió (ver resume.ts). */
+export function useLiveQuery<T>(fn: () => Promise<T> | T, deps: unknown[] = []): T | undefined {
+  const epoch = useSyncExternalStore(subscribeEpoch, getEpoch);
+  return useDexieLive(fn, [epoch, ...deps]);
+}
 
 export function useGoals(): Goal[] {
   const rows = useLiveQuery(() => db.goals.toArray(), []);

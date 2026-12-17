@@ -4,9 +4,21 @@ import './styles/global.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
 import { startSync } from './sync/sync';
+import { watchResume } from './db/resume';
 
 // Service worker: la app se descarga entera y funciona sin conexión. Se actualiza sola.
-registerSW({ immediate: true });
+registerSW({
+  immediate: true,
+  // iOS deja la app abierta días en segundo plano: al volver se busca versión nueva (y se recarga sola),
+  // para no quedarse con código viejo con fallos ya corregidos.
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => { if (document.visibilityState === 'visible') void reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 30 * 60 * 1000);
+  },
+});
+watchResume();
 void startSync();
 
 createRoot(document.getElementById('root')!).render(

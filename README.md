@@ -12,7 +12,7 @@ personas a quienes cuesta despertarse. Todo en español, con microcopy en inglé
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 86 tests
+npm test           # 98 tests
 npm run build      # genera dist/ (con service worker)
 npm run preview    # prueba la versión instalable en http://localhost:4173
 ```
@@ -40,6 +40,7 @@ npm run preview    # prueba la versión instalable en http://localhost:4173
 | **Dibujos por tema** | Cada meta, recordatorio y la meta principal llevan un dibujo a línea elegido por palabras del título y, si no hay pistas, por su categoría: cámara (fotografía), pizza (comida/subir de peso), mancuerna (ejercicio y resistencia), zapatilla (correr), avión (viajes y París), casa (mudanza), coche, monedas (ahorro), globos de diálogo (inglés), megáfono (publicidad), maletín (clientes)… Ver `src/lib/artFor.ts`. |
 | **Tipografía** | Títulos en **Nunito Black** (redondeada, gruesa) y cuerpo en **Cutive Mono** (máquina de escribir fina), ambas autoalojadas con `@fontsource` para que funcionen sin conexión. Cutive Mono solo tiene un peso: las negritas del cuerpo son sintéticas, y el cuerpo va a 16 px con gris de apoyo más oscuro para compensar su trazo fino. |
 | **Orden por zonas** | El hábito «Orden (espacio y cosas)» se divide en una tarjeta «Orden y espacios» con seis zonas que se marcan por separado (+3 cada una): **Ropa, Organizar, Limpieza, Baño, Cocina y Cuarto**, cada una con su icono. Los dispositivos que ya tenían el hábito único lo reciben archivado (su historial y puntos se conservan) y obtienen las zonas una sola vez (`migrateOrdenSplit`). |
+| **Marcador a prueba de fallos** | Revisión de «los puntos se congelan» (tests en `tests/puntos-bugs.test.ts`). Corregido: (1) marcar o sumar varias veces seguidas perdía toques porque se leía el estado fuera de la transacción; ahora leer y escribir van juntos; (2) cambiar el objetivo semanal o los puntos de un hábito/meta ya hecho dejaba los puntos desfasados hasta el siguiente toque; ahora se recalcula lo de hoy/esta semana (lo pasado no cambia); (3) un dato corrupto (texto, NaN) se sumaba como texto y rompía el total; ahora cuenta 0 y la copia de seguridad lo rechaza; (4) sincronizar puntos de metas ahora es una sola transacción; (5) al volver de segundo plano en iOS se comprueba la base de datos y se reabre si el sistema la cerró, y se busca versión nueva de la app para no quedarse con código viejo. |
 | **Antes de 2027** | Hoy es 17 dic 2026: el tablero arranca en 2027 y las pestañas Mes/Semana abren en enero de 2027 hasta que llegue la fecha. |
 
 ### Modelo de datos (Dexie / Firestore `users/{uid}/{tabla}/{id}`)
@@ -124,7 +125,7 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 
 ## Verificación
 
-- `npm run build` ✔ · `npm test` ✔ (86 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, reglas de recordatorios, motivos, repasos, copia de seguridad y base de datos con `fake-indexeddb`).
+- `npm run build` ✔ · `npm test` ✔ (98 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, reglas de recordatorios, motivos, repasos, copia de seguridad y base de datos con `fake-indexeddb`).
 - **Sin conexión**: probado con `npm run preview`: tras la primera carga se instala el service worker (18 recursos en caché), se apagó el servidor, se recargó y la app arrancó con todos sus datos.
 - APIs revisadas contra la documentación oficial o los tipos instalados de cada librería: Badging (MDN), notificaciones web en iOS (WebKit), Firebase Auth/Firestore (documentación + tipos del SDK, incluido `auth/credential-already-in-use`), `importScripts` de Workbox (tipos de `workbox-build`), despliegue de Vite en GitHub Pages.
 - **No verificado**: el flujo real de Atajos en un iPhone, el inicio de sesión con Google contra un proyecto real de Firebase, ni notificaciones/insignia en un dispositivo físico (no tengo acceso a ellos desde aquí).

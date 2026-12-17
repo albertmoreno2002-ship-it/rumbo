@@ -89,15 +89,20 @@ export async function deleteGoal(id: string): Promise<void> {
   notifyLocalChange();
 }
 
-/** Mantiene los puntos de metas coherentes con su estado (idempotente). */
+/**
+ * Mantiene los puntos de metas coherentes con su estado (idempotente).
+ * Lee metas y eventos y escribe dentro de una sola transacción: dos llamadas casi a la vez
+ * ya no pueden decidir con datos viejos y dejar puntos de una meta que ya no está hecha.
+ */
 export async function syncGoalPoints(): Promise<void> {
-  const [goals, events] = await Promise.all([db.goals.toArray(), db.pointEvents.where('kind').equals('goal').toArray()]);
-  const { add, remove } = goalPointDiff(goals, events, toDayKey());
-  if (!add.length && !remove.length) return;
-  const t = now();
-  await db.transaction('rw', db.pointEvents, async () => {
+  await db.transaction('rw', db.goals, db.pointEvents, async () => {
+    const [goals, events] = await Promise.all([db.goals.toArray(), db.pointEvents.where('kind').equals('goal').toArray()]);
+    const { add, remove, update } = goalPointDiff(goals, events, toDayKey());
+    if (!add.length && !remove.length && !update.length) return;
+    const t = now();
     for (const e of add) await db.pointEvents.put({ ...e, createdAt: t, updatedAt: t });
     for (const id of remove) await db.pointEvents.update(id, { deleted: true, updatedAt: t });
+    for (const u of update) await db.pointEvents.update(u.id, { points: u.points, label: u.label, updatedAt: t });
   });
 }
 
@@ -133,46 +138,77 @@ export async function createHabit(input: { name: string; kind: HabitKind; points
   return habit;
 }
 
-export async function updateHabit(id: string, patch: Partial<Habit>): Promise<void> {
-  await db.habits.update(id, { ...patch, updatedAt: now() });
+/**
+ * Edita un hábito. Si cambia el objetivo semanal o los puntos, lo de ESTE periodo se
+ * recalcula al momento (antes quedaba desfasado hasta el siguiente toque y el marcador
+ * parecía congelado). Los periodos pasados conservan los puntos que se ganaron entonces.
+ */
+export async function updateHabit(id: string, patch: Partial<Habit>, day: DayKey = toDayKey()): Promise<void> {
+  await db.transaction('rw', db.habits, db.habitLogs, db.pointEvents, async () => {
+    await db.habits.update(id, { ...patch, updatedAt: now() });
+    const habit = await db.habits.get(id);
+    if (!habit) return;
+    const period = habit.kind === 'weekly' ? weekKey(day) : day;
+    const eventId = habit.kind === 'weekly' ? weeklyEventId(id, period) : habitEventId(id, period);
+    const log = await db.habitLogs.get(`${id}:${period}`);
+    if (log && habit.kind === 'weekly') {
+      const done = log.count >= habit.target;
+      if (done !== log.done) {
+        await db.habitLogs.put({ ...log, done, updatedAt: now() });
+        if (done) await putEvent({ id: eventId, day, kind: 'weekly', refId: id, label: habit.name, points: habit.points });
+        else await removeEvent(eventId);
+        return;
+      }
+    }
+    const ev = await db.pointEvents.get(eventId);
+    if (ev && !ev.deleted && (ev.points !== habit.points || ev.label !== habit.name)) {
+      await db.pointEvents.update(eventId, { points: habit.points, label: habit.name, updatedAt: now() });
+    }
+  });
   notifyLocalChange();
 }
 
-/** Hábito diario: marca / desmarca el día. Devuelve los puntos ganados (0 si se desmarcó). */
+/**
+ * Hábito diario: marca / desmarca el día. Devuelve los puntos ganados (0 si se desmarcó).
+ * Leer y escribir van en UNA transacción: si dos toques llegan seguidos, el segundo ve el
+ * resultado del primero (antes leían el mismo estado y el segundo toque se perdía).
+ */
 export async function toggleDailyHabit(habitId: string, day: DayKey = toDayKey()): Promise<number> {
-  const habit = await db.habits.get(habitId);
-  if (!habit) return 0;
-  const id = `${habitId}:${day}`;
-  const log = await db.habitLogs.get(id);
-  const done = !(log?.done ?? false);
-  const t = now();
-  await db.transaction('rw', db.habitLogs, db.pointEvents, async () => {
+  const earned = await db.transaction('rw', db.habits, db.habitLogs, db.pointEvents, async () => {
+    const habit = await db.habits.get(habitId);
+    if (!habit) return 0;
+    const id = `${habitId}:${day}`;
+    const log = await db.habitLogs.get(id);
+    const done = !(log?.done ?? false);
+    const t = now();
     await db.habitLogs.put({ id, habitId, period: day, count: done ? 1 : 0, done, createdAt: log?.createdAt ?? t, updatedAt: t });
     if (done) await putEvent({ id: habitEventId(habitId, day), day, kind: 'habit', refId: habitId, label: habit.name, points: habit.points });
     else await removeEvent(habitEventId(habitId, day));
+    return done ? habit.points : 0;
   });
   notifyLocalChange();
-  return done ? habit.points : 0;
+  return earned;
 }
 
-/** Meta semanal: suma o resta una vez. Los puntos se dan al llegar al objetivo. */
+/** Meta semanal: suma o resta una vez. Los puntos se dan al llegar al objetivo. También atómica. */
 export async function bumpWeeklyHabit(habitId: string, delta: 1 | -1, day: DayKey = toDayKey()): Promise<{ points: number; reached: boolean }> {
-  const habit = await db.habits.get(habitId);
-  if (!habit) return { points: 0, reached: false };
-  const wk = weekKey(day);
-  const id = `${habitId}:${wk}`;
-  const log = await db.habitLogs.get(id);
-  const count = Math.max(0, (log?.count ?? 0) + delta);
-  const done = count >= habit.target;
-  const wasDone = log?.done ?? false;
-  const t = now();
-  await db.transaction('rw', db.habitLogs, db.pointEvents, async () => {
+  const res = await db.transaction('rw', db.habits, db.habitLogs, db.pointEvents, async () => {
+    const habit = await db.habits.get(habitId);
+    if (!habit) return { points: 0, reached: false };
+    const wk = weekKey(day);
+    const id = `${habitId}:${wk}`;
+    const log = await db.habitLogs.get(id);
+    const count = Math.max(0, (log?.count ?? 0) + delta);
+    const done = count >= habit.target;
+    const wasDone = log?.done ?? false;
+    const t = now();
     await db.habitLogs.put({ id, habitId, period: wk, count, done, createdAt: log?.createdAt ?? t, updatedAt: t });
     if (done && !wasDone) await putEvent({ id: weeklyEventId(habitId, wk), day, kind: 'weekly', refId: habitId, label: habit.name, points: habit.points });
     if (!done && wasDone) await removeEvent(weeklyEventId(habitId, wk));
+    return { points: done && !wasDone ? habit.points : 0, reached: done && !wasDone };
   });
   notifyLocalChange();
-  return { points: done && !wasDone ? habit.points : 0, reached: done && !wasDone };
+  return res;
 }
 
 // ───────────────────────── Recordatorios ─────────────────────────
