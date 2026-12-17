@@ -71,6 +71,8 @@ npm run dev
 
 Sin `.env.local` la app funciona completa en el dispositivo; en «Yo → Nube» verás "Sin configurar".
 
+> **Estado real (2026-12-17):** el proyecto de Firebase `rumbo-metas-3nngh` ya está creado (plan Spark), con Firestore en `eur3`, acceso **anónimo** y **Google** habilitados, las reglas de `firestore.rules` publicadas y el dominio de GitHub Pages autorizado. Las claves web están como *Variables* de GitHub Actions y en `.env.local` (ignorado por git). Para republicar reglas: `npx firebase-tools deploy --only firestore:rules`.
+
 ## Firebase gratis (plan Spark), paso a paso
 
 1. Entra en <https://console.firebase.google.com> con tu cuenta de Google → **Agregar proyecto** (desactiva Google Analytics; no pide tarjeta).
