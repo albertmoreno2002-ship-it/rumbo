@@ -1,0 +1,15 @@
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 34px; }
+.top h1 { font-size: 2.8rem; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; margin-bottom: 6px; }
+.date { color: var(--ink-soft); }
+.date::first-letter { text-transform: uppercase; }
+.sec { display: grid; gap: 10px; }
+.draft { display: grid; gap: 10px; }
+.checks { display: grid; gap: 10px; }
+.check { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; border: 2px solid var(--line); border-radius: 18px; background: var(--paper-2); box-shadow: var(--shadow-sm); transition: background 0.25s, transform 0.15s; }
+.check:active { transform: translate(2px, 2px); box-shadow: none; }
+.box { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); display: grid; place-items: center; background: var(--paper); }
+.on { background: color-mix(in srgb, var(--forest-2) 18%, var(--paper-2)); }
+.on .box { background: var(--forest-2); color: #fff; }
+.small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.82rem; color: var(--ink-soft); }
+.go { display: grid; gap: 8px; text-align: center; margin-top: 6px; }

@@ -10,6 +10,10 @@ import { MetaDetalle } from './screens/MetaDetalle';
 import { Hoy } from './screens/Hoy';
 import { Yo } from './screens/Yo';
 import { Recuento } from './screens/Recuento';
+import { Arranque } from './screens/Arranque';
+import { Cierre } from './screens/Cierre';
+import { Repaso } from './screens/Repaso';
+import { FocusLayout } from './ui/FocusLayout';
 import { ResolverProvider } from './ui/Resolver';
 
 function Routing() {
@@ -21,8 +25,13 @@ function Routing() {
         <Route path="hoy" element={<Hoy />} />
         <Route path="recuento" element={<Recuento />} />
         <Route path="yo" element={<Yo />} />
+        <Route path="repaso/:kind" element={<Repaso />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+      <Route element={<FocusLayout />}>
+        <Route path="arranque" element={<Arranque />} />
+        <Route path="cierre" element={<Cierre />} />
       </Route>
     </Routes>
   );

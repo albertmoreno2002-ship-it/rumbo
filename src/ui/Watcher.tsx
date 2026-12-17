@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNow, useReminders } from '../db/hooks';
+import { db } from '../db/db';
+import { useNow, useReminders, useSetting, useToday } from '../db/hooks';
+import { DEFAULT_CLOSE_TIME, afterCloseTime } from '../lib/plan';
 import { classify, pendingCount } from '../lib/reminders';
 import { updateBadge } from '../lib/badge';
 import { showSystemNotification } from '../lib/notify';
@@ -32,6 +34,8 @@ export function Watcher() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const notified = useRef(loadNotified());
   const first = useRef(true);
+  const today = useToday();
+  const closeTime = useSetting('closeTime', DEFAULT_CLOSE_TIME);
   const count = useMemo(() => pendingCount(reminders, now), [reminders, now]);
 
   // Insignia del icono (Badging API). Si no hay soporte, el contador se ve dentro de la app.
@@ -55,6 +59,20 @@ export function Watcher() {
       for (const f of fresh) setTimeout(() => setToasts((t) => t.filter((x) => x.id !== f.id)), 14_000);
     }
   }, [reminders, now]);
+
+  // Aviso del cierre de la noche (una vez al día, solo con la app abierta).
+  useEffect(() => {
+    const key = `rumbo:close-notified:${today}`;
+    if (!afterCloseTime(now, closeTime) || localStorage.getItem(key)) return;
+    let alive = true;
+    void db.dayPlans.get(today).then((p) => {
+      if (!alive || p?.closedAt || localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+      setToasts((t) => [...t, { id: key, text: `Es hora del cierre de la noche (${closeTime}). Menos de 3 minutos.`, to: '/cierre' }]);
+      if (document.visibilityState === 'hidden') void showSystemNotification('Cierre de la noche', 'Elige tus 3 prioridades de mañana.', key, '#/cierre');
+    });
+    return () => { alive = false; };
+  }, [now, closeTime, today]);
 
   return (
     <div className={s.host} aria-live="assertive">

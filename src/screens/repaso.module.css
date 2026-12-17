@@ -1,0 +1,12 @@
+.page { display: grid; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; margin-bottom: 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; text-align: center; }
+.stats strong { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
+.small { font-size: 1rem !important; line-height: 1.7 !important; }
+.stats span { font-size: 0.72rem; color: var(--ink-soft); }
+.goals { display: grid; gap: 10px; }
+.goals a { font-weight: 700; display: block; margin-bottom: 4px; }
+.form { display: grid; }
+.ok { color: var(--good); font-weight: 700; margin-top: 8px; }
+.prev { background: none; border: 0; text-decoration: underline; color: var(--ink-soft); text-align: left; padding: 6px 0; }
