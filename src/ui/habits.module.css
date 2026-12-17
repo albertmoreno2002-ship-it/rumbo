@@ -41,3 +41,18 @@
 .zone small { font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); font-size: 0.72rem; }
 .zoneOn { background: var(--forest-2); color: #fff; }
 .zoneOn small { color: #fff; opacity: 0.9; }
+
+/* Hábito diario: un botón grande */
+.habitBtn {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 14px; text-align: left;
+  border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper-2); box-shadow: var(--shadow-sm); color: var(--ink);
+  transition: background 0.25s;
+}
+.habitOn { background: color-mix(in srgb, var(--forest-2) 16%, var(--paper-2)); }
+.habitIco { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); }
+.habitOn .habitIco { background: var(--forest-2); color: #fff; }
+.habitName { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; line-height: 1.15; }
+.habitSide { display: flex; align-items: center; gap: 10px; }
+.parentLink { font-size: 0.82rem; color: var(--ink-soft); text-underline-offset: 3px; }
+.parentLink strong { color: var(--ink); }
+.name { margin: 0; }

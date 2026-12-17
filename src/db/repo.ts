@@ -119,7 +119,7 @@ async function removeEvent(id: string) {
 
 // ───────────────────────── Hábitos ─────────────────────────
 
-export async function createHabit(input: { name: string; kind: HabitKind; points?: number; target?: number; icon?: string }): Promise<Habit> {
+export async function createHabit(input: { name: string; kind: HabitKind; points?: number; target?: number; icon?: string; goalId?: string | null }): Promise<Habit> {
   const t = now();
   const count = await db.habits.count();
   const habit: Habit = {
@@ -130,6 +130,7 @@ export async function createHabit(input: { name: string; kind: HabitKind; points
     target: input.kind === 'weekly' ? Math.max(1, input.target ?? 3) : 1,
     icon: input.icon ?? (input.kind === 'daily' ? 'today' : 'star'),
     order: count,
+    ...(input.goalId ? { goalId: input.goalId } : {}),
     createdAt: t,
     updatedAt: t,
   };

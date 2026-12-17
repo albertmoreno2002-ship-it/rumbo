@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { seedIfNeeded } from './db/seed';
+import { migrateData } from './db/migrate';
 import { syncGoalPoints } from './db/repo';
 import { useApplyTheme } from './lib/theme';
 import { CelebrateProvider } from './ui/Celebrate';
@@ -50,6 +51,7 @@ export default function App() {
   useEffect(() => {
     (async () => {
       await seedIfNeeded();
+      await migrateData();
       await syncGoalPoints();
       setReady(true);
     })();

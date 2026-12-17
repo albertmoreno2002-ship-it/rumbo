@@ -18,7 +18,7 @@ const seeds: Seed[] = [
   { id: 'mudanza', title: 'Mudarme', horizon: 'year', period: Y, cat: 'hogar', why: 'Un espacio mío, ordenado y con luz, donde dé gusto empezar el día.' },
   { id: 'auto', title: 'Comprar un auto', horizon: 'year', period: Y, cat: 'dinero', why: 'Libertad para moverme, llevar mi equipo y llegar a mis clientes.' },
   { id: 'cinco-clientes', title: 'Tener 5 clientes a la semana', horizon: 'year', period: Y, cat: 'negocio', why: 'Una agenda llena que demuestre que lo que hago tiene demanda.' },
-  { id: 'ingles', title: 'Mejorar mi inglés', horizon: 'year', period: Y, cat: 'idiomas', why: 'Para trabajar con marcas de fuera y viajar sin traductor. Today’s focus: constancia.' },
+  { id: 'ingles', title: 'Mejorar mi inglés', horizon: 'year', period: Y, cat: 'idiomas', why: 'Para trabajar con marcas de fuera y viajar sin traductor.' },
   { id: 'peso', title: 'Subir de peso', horizon: 'year', period: Y, cat: 'salud', why: 'Quiero sentirme fuerte, con energía y sin cansarme a media tarde.' },
   { id: 'resistencia', title: 'Tener más resistencia', horizon: 'year', period: Y, cat: 'salud', why: 'Aguantar jornadas largas y disfrutar el movimiento sin quedarme sin aire.' },
   { id: 'agencia', title: 'Hacer realidad mi agencia de publicidad', horizon: 'year', period: Y, cat: 'negocio', why: 'Es el proyecto que me da sentido: crear ideas, equipo y mi propia marca.' },
@@ -108,7 +108,9 @@ export function buildSeedHabits(): Habit[] {
   ];
 }
 
-export const ORDEN_GROUP = 'Orden y espacios';
+export const ORDEN_GROUP = 'Casa';
+/** Nombre anterior del grupo; `migrateData` lo renombra. */
+export const LEGACY_ORDEN_GROUP = 'Orden y espacios';
 
 /** Dispositivos que ya sembraron el hábito único «Orden»: lo archiva y añade las zonas (una sola vez). */
 export async function migrateOrdenSplit(): Promise<void> {

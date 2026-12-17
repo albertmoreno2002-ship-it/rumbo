@@ -1,4 +1,4 @@
-.page { display: grid; gap: 20px; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .heroText { flex: 1; display: grid; gap: 8px; min-width: 0; }
 .kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; }

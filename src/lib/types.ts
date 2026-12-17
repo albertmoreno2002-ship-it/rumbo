@@ -52,6 +52,8 @@ export interface Habit extends Base {
   order: number;
   /** Si existe, el hábito se muestra dentro de una tarjeta de grupo (p. ej. «Orden y espacios»). */
   group?: string;
+  /** Meta (normalmente mensual) a la que contribuye una meta semanal. */
+  goalId?: string | null;
   archived?: boolean;
 }
 

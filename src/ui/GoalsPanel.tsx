@@ -27,7 +27,7 @@ export const summaryText = (n: number, done: number, overall: number) =>
   n ? `${done} de ${n} cumplidas · ${pct(overall)} de avance` : 'Aún no hay metas en este periodo.';
 
 /** Lista de metas de un horizonte y periodo, con su botón «Nueva meta…». */
-export function GoalsPanel({ horizon, period, withParent, empty, extraAdd }: { horizon: Horizon; period: string; withParent?: boolean; empty?: ReactNode; extraAdd?: ReactNode }) {
+export function GoalsPanel({ horizon, period, withParent, empty, onNew }: { horizon: Horizon; period: string; withParent?: boolean; empty?: ReactNode | null; onNew?: () => void }) {
   const { goals, tree, byId, sorted, list } = useGoalList(horizon, period);
   const [formOpen, setFormOpen] = useState(false);
   const noun = GOAL_NOUN[horizon];
@@ -38,18 +38,16 @@ export function GoalsPanel({ horizon, period, withParent, empty, extraAdd }: { h
         {sorted.map((g: Goal) => (
           <GoalCard key={g.id} goal={g} tree={tree} byId={byId} parent={withParent && g.parentId ? byId.get(g.parentId) : undefined} showPeriod={false} />
         ))}
-        {list.length === 0 && (
+        {list.length === 0 && empty !== null && (
           <div className={s.empty}>
             <Sprout size={88} />
             <p>{empty ?? `Nada por aquí todavía. Una ${noun.one} clara vale más que diez vagas.`}</p>
           </div>
         )}
       </div>
-      {extraAdd ?? (
-        <Button variant="accent" block onClick={() => setFormOpen(true)}>
-          <Icon name="plus" size={20} strokeWidth={3} /> Nueva {noun.one}
-        </Button>
-      )}
+      <Button variant="accent" block onClick={() => (onNew ? onNew() : setFormOpen(true))}>
+        <Icon name="plus" size={20} strokeWidth={3} /> Nueva {noun.one}
+      </Button>
       <GoalForm open={formOpen} onClose={() => setFormOpen(false)} goals={goals} defaults={{ horizon, period }} />
     </div>
   );

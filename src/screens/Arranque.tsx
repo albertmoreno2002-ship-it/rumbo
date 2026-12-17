@@ -5,7 +5,8 @@ import { saveDayPlan } from '../db/repo';
 import { greeting, normalizePriorities, suggestPriorities, PRIORITY_COUNT } from '../lib/plan';
 import { addDays, longDayLabel } from '../lib/dates';
 import { hhmm } from '../lib/format';
-import { Button, Card, Chip, Input, Row } from '../ui/kit';
+import { Button, Card } from '../ui/kit';
+import { PriorityFields } from '../ui/PriorityFields';
 import { PriorityList, WhyCard } from '../ui/Focus';
 import { Icon } from '../ui/Icons';
 import { Sun } from '../ui/Art';
@@ -45,7 +46,7 @@ export function Arranque() {
   }
   async function start() {
     await saveDayPlan(today, { startedAt: plan?.startedAt ?? Date.now() });
-    celebrate({ label: 'Start' });
+    celebrate({ label: 'Buen comienzo' });
     setTimeout(() => nav('/hoy'), 700);
   }
 
@@ -53,7 +54,7 @@ export function Arranque() {
     <>
       <header className={s.top}>
         <div>
-          <p className={s.kicker}>Rise & shine</p>
+          <p className={s.kicker}>Arranque de la mañana</p>
           <h1>{greeting(now)}</h1>
           <p className={s.date}>{longDayLabel(today)}</p>
         </div>
@@ -68,13 +69,8 @@ export function Arranque() {
           <PriorityList plan={plan} day={today} editable={false} />
         ) : (
           <Card className={s.draft}>
-            <p className="muted">Anoche no las elegiste. Escribe hasta {PRIORITY_COUNT} ahora, sin pensar demasiado:</p>
-            {draft.map((v, i) => (
-              <Input key={i} value={v} onChange={(e) => setDraft(draft.map((x, j) => (j === i ? e.target.value : x)))} placeholder={`Prioridad ${i + 1}`} aria-label={`Prioridad ${i + 1}`} />
-            ))}
-            {suggestions.length > 0 && (
-              <Row>{suggestions.slice(0, 4).map((sg) => <Chip key={sg} onClick={() => { const i = draft.findIndex((d) => !d.trim()); if (i >= 0) setDraft(draft.map((x, j) => (j === i ? sg : x))); }}>{sg}</Chip>)}</Row>
-            )}
+            <p className="muted">Elige hasta {PRIORITY_COUNT} prioridades para hoy.</p>
+            <PriorityFields values={draft} onChange={setDraft} suggestions={suggestions} />
             <Button variant="forest" onClick={() => void savePriorities()} disabled={!draft.some((d) => d.trim())}>Guardar prioridades</Button>
           </Card>
         )}
@@ -98,9 +94,9 @@ export function Arranque() {
 
       <div className={s.go}>
         <Button variant="accent" size="big" block onClick={() => void start()}>
-          <Icon name="arrow" size={28} strokeWidth={3} /> Start
+          <Icon name="arrow" size={28} strokeWidth={3} /> Empezar
         </Button>
-        {plan?.startedAt && <p className="muted">Ya empezaste hoy a las {hhmm(plan.startedAt)}. ¡Sigue así!</p>}
+        {plan?.startedAt && <p className="muted">Ya empezaste hoy a las {hhmm(plan.startedAt)}. Buen ritmo.</p>}
       </div>
     </>
   );

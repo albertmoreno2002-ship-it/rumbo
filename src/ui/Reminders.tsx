@@ -27,20 +27,19 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
 
   async function complete() {
     const res = await completeReminderById(r.id);
-    if (res.ok) celebrate({ points: r.points, label: 'Done' });
+    if (res.ok) celebrate({ points: r.points, label: 'Hecho' });
   }
 
   return (
     <motion.li
-      layout
       className={s.item}
       initial={{ opacity: 0, y: 14, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: 80, scale: 0.9, transition: { duration: 0.25 } }}
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
     >
-      <motion.div className={`${s.bg} ${s.bgDone}`} style={{ opacity: bgDone }} aria-hidden="true"><Icon name="check" size={22} strokeWidth={3} /> Done</motion.div>
-      <motion.div className={`${s.bg} ${s.bgMove}`} style={{ opacity: bgMove }} aria-hidden="true">Reschedule <Icon name="clock" size={22} /></motion.div>
+      <motion.div className={`${s.bg} ${s.bgDone}`} style={{ opacity: bgDone }} aria-hidden="true"><Icon name="check" size={22} strokeWidth={3} /> Hecho</motion.div>
+      <motion.div className={`${s.bg} ${s.bgMove}`} style={{ opacity: bgMove }} aria-hidden="true">Reprogramar <Icon name="clock" size={22} /></motion.div>
       <motion.div
         className={`${s.card} ${view === 'overdue' ? s.overdue : ''}`}
         data-imp={imp}
@@ -61,12 +60,12 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
         </div>
         <div className={s.meta}>
           <span className={`${s.when} ${view === 'overdue' ? s.late : ''}`}><Icon name="clock" size={14} /> {relativeDue(r.dueAt, now)}</span>
-          {goalTitle && <Chip title="Meta">↳ {goalTitle}</Chip>}
+          {goalTitle && <Chip title="Meta relacionada">↳ {goalTitle}</Chip>}
           {rc > 0 && <Chip color="#ffd96b" title="Veces reprogramado">Reprogramado {rc}×</Chip>}
         </div>
         <div className={s.actions}>
-          <button type="button" className={`${s.act} ${s.actDone}`} onClick={() => void complete()}><Icon name="check" size={18} strokeWidth={3} /> Done</button>
-          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'reschedule')}><Icon name="clock" size={18} /> Reschedule</button>
+          <button type="button" className={`${s.act} ${s.actDone}`} onClick={() => void complete()}><Icon name="check" size={18} strokeWidth={3} /> Hecho</button>
+          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'reschedule')}><Icon name="clock" size={18} /> Reprogramar</button>
           <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'notdone')}><Icon name="x" size={18} /> No hecho</button>
         </div>
       </motion.div>
@@ -81,7 +80,7 @@ export function ReminderList({ reminders, empty }: { reminders: Reminder[]; empt
   const titles = new Map(goals.map((g) => [g.id, g.title]));
   return (
     <ul className={s.list}>
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence initial={false}>
         {reminders.map((r) => <ReminderCard key={r.id} r={r} now={now} goalTitle={r.goalId ? titles.get(r.goalId) : undefined} />)}
       </AnimatePresence>
       {reminders.length === 0 && empty && <li className={s.empty}>{empty}</li>}

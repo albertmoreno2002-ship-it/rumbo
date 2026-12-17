@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useDayPlan, useHabitLogs, useHabits, useNow, useReminders, useReviews, useSetting, useToday } from '../db/hooks';
+import { useDayPlan, useNow, useReminders, useReviews, useSetting, useToday } from '../db/hooks';
 import { longDayLabel, isSunday, weekKey } from '../lib/dates';
 import { DEFAULT_CLOSE_TIME, afterCloseTime, greeting } from '../lib/plan';
-import { habitStreaks } from '../lib/stats';
 import { PriorityList, WhyCard } from '../ui/Focus';
+import { PriorityEditor } from '../ui/PriorityEditor';
 import { defaultReviewPeriod } from './Repaso';
-import { DailyHabits, WeeklyGoals } from '../ui/Habits';
+import { DailyHabits } from '../ui/Habits';
 import { ReminderList, bucketReminders } from '../ui/Reminders';
 import { AddReminder } from '../ui/AddReminder';
 import { Button } from '../ui/kit';
@@ -14,88 +14,75 @@ import { Icon } from '../ui/Icons';
 import { Sun } from '../ui/Art';
 import s from './hoy.module.css';
 
+/** Hoy: el plan del día, en el orden en que se usa. */
 export function Hoy() {
   const today = useToday();
   const now = useNow();
   const reminders = useReminders();
   const [add, setAdd] = useState(false);
+  const [prios, setPrios] = useState(false);
   const plan = useDayPlan(today);
-  const habits = useHabits();
-  const logs = useHabitLogs();
   const reviews = useReviews();
   const closeTime = useSetting('closeTime', DEFAULT_CLOSE_TIME);
-  const streak = useMemo(() => Math.max(0, ...[...habitStreaks(habits.filter((h) => h.kind === 'daily'), logs, today).values()].map((x) => x.current)), [habits, logs, today]);
   const weekReviewed = reviews.some((r) => r.id === `week:${weekKey(today)}`);
-  const monthPeriod = defaultReviewPeriod('month', today);
-  const monthReviewed = reviews.some((r) => r.id === `month:${monthPeriod}`);
+  const monthReviewed = reviews.some((r) => r.id === `month:${defaultReviewPeriod('month', today)}`);
   const showCierre = afterCloseTime(now, closeTime) && !plan?.closedAt;
-  const { overdue, today: todays, upcoming } = useMemo(() => bucketReminders(reminders, now), [reminders, now]);
+  const { overdue, today: todays } = useMemo(() => bucketReminders(reminders, now), [reminders, now]);
+  const hasPrios = (plan?.priorities.length ?? 0) > 0;
 
   return (
     <div className={s.page}>
       <header className={s.top}>
         <div>
-          <p className={s.kicker}>{greeting(now)} · Today's focus</p>
-          <h1 className={s.date}>{longDayLabel(today)}</h1>
+          <h1 className={s.hello}>{greeting(now)}</h1>
+          <p className={s.date}>{longDayLabel(today)}</p>
         </div>
-        <Sun size={96} className={s.sun} />
+        <Sun size={88} className={s.sun} />
       </header>
 
-      <WhyCard plan={plan} day={today} />
-
-      {(plan?.priorities.length ?? 0) > 0 ? (
-        <section className={s.section}>
-          <h2>Tus 3 prioridades</h2>
-          <PriorityList plan={plan} day={today} />
-        </section>
-      ) : (
-        <Link to="/arranque" className={s.cta}>Aún no tienes prioridades para hoy · <strong>Hacer el arranque →</strong></Link>
-      )}
-
-      <div className={s.streakRow}>
-        <span className={s.streak}><Icon name="flame" size={18} /> Racha: <strong>{streak}</strong> día{streak === 1 ? '' : 's'}</span>
-        <Link to="/arranque" className={s.link}>Arranque</Link>
-        <Link to="/cierre" className={s.link}>Cierre</Link>
-      </div>
-
-      {showCierre && (
-        <Link to="/cierre" className={`${s.cta} ${s.night}`}>Son más de las {closeTime}: <strong>Cierre de la noche →</strong></Link>
-      )}
+      {showCierre && <Link to="/cierre" className={`${s.cta} ${s.night}`}>Ya pasan de las {closeTime}: <strong>Cierre de la noche →</strong></Link>}
       {isSunday(today) && !weekReviewed && <Link to="/repaso/semana" className={s.cta}>Es domingo: <strong>Repaso semanal →</strong></Link>}
       {today.endsWith('-01') && !monthReviewed && <Link to="/repaso/mes" className={s.cta}>Empieza el mes: <strong>Repaso mensual →</strong></Link>}
 
-      {overdue.length > 0 && (
-        <section className={s.section} id="vencidos">
-          <h2 className={s.alert}>Vencidos <span className={s.badge}>{overdue.length}</span></h2>
-          <p className="muted">No se descartan: complétalos, cámbialos de hora o anota por qué no.</p>
-          <ReminderList reminders={overdue} />
-        </section>
-      )}
+      <section className={s.section} aria-labelledby="h-prios">
+        <div className={s.head}>
+          <h2 id="h-prios">Tus 3 prioridades de hoy</h2>
+          {hasPrios && <button type="button" className={s.textBtn} onClick={() => setPrios(true)}>Cambiar</button>}
+        </div>
+        {hasPrios ? <PriorityList plan={plan} day={today} /> : (
+          <Button variant="accent" block onClick={() => setPrios(true)}><Icon name="flag" size={18} /> Elegir prioridades</Button>
+        )}
+      </section>
 
-      <section className={s.section}>
-        <h2>Pendientes de hoy</h2>
-        <ReminderList reminders={todays} empty={overdue.length ? 'Nada más para hoy.' : 'Nada pendiente para hoy. Buen momento para planear.'} />
+      <section className={s.section} aria-labelledby="h-rec">
+        <h2 id="h-rec">Recordatorios de hoy</h2>
+        {overdue.length > 0 && (
+          <>
+            <p className={s.alert}><Icon name="bell" size={16} /> {overdue.length === 1 ? '1 pendiente de antes' : `${overdue.length} pendientes de antes`}: ciérralos con Hecho, Reprogramar o No hecho.</p>
+            <ReminderList reminders={overdue} />
+          </>
+        )}
+        <ReminderList reminders={todays} empty={overdue.length ? 'Nada más para hoy.' : 'Nada pendiente para hoy.'} />
         <Button block onClick={() => setAdd(true)}><Icon name="plus" size={18} strokeWidth={3} /> Nuevo recordatorio</Button>
       </section>
 
-      <section className={s.section}>
-        <h2>Hábitos de hoy</h2>
+      <section className={s.section} aria-labelledby="h-hab">
+        <h2 id="h-hab">Hábitos de hoy</h2>
         <DailyHabits />
       </section>
 
-      <section className={s.section}>
-        <h2>Metas de la semana</h2>
-        <WeeklyGoals />
+      <section className={s.section} aria-labelledby="h-main">
+        <h2 id="h-main">Meta principal</h2>
+        <WhyCard plan={plan} day={today} kicker={false} />
       </section>
 
-      {upcoming.length > 0 && (
-        <section className={s.section}>
-          <h2>Próximos</h2>
-          <ReminderList reminders={upcoming.slice(0, 5)} />
-        </section>
-      )}
+      <nav className={s.links} aria-label="Rutinas del día">
+        <Link to="/arranque" className={s.link}>Arranque de la mañana</Link>
+        <Link to="/cierre" className={s.link}>Cierre de la noche</Link>
+      </nav>
 
       <AddReminder open={add} onClose={() => setAdd(false)} />
+      <PriorityEditor day={today} open={prios} onClose={() => setPrios(false)} />
     </div>
   );
 }

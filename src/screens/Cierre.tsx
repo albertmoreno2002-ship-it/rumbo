@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDayPlan, useGoalTree, useHabitLogs, useHabits, usePointEvents, useReminders, useNow, useToday } from '../db/hooks';
 import { saveDayPlan } from '../db/repo';
-import { PRIORITY_COUNT, normalizePriorities, suggestPriorities, tomorrowOf } from '../lib/plan';
+import { DEFAULT_CLOSE_TIME, PRIORITY_COUNT, normalizePriorities, suggestPriorities, tomorrowOf } from '../lib/plan';
 import { classify } from '../lib/reminders';
 import { dayKeyOfTime, longDayLabel, periodKeyFor } from '../lib/dates';
 import { derivedStatus } from '../lib/progress';
 import { hhmm } from '../lib/format';
-import { Button, Card, Chip, Field, Input, Row, Select } from '../ui/kit';
+import { Button, Card, Field, Input, Row, Select } from '../ui/kit';
+import { PriorityFields } from '../ui/PriorityFields';
+import { useSetting } from '../db/hooks';
+import { setSetting } from '../db/repo';
 import { PriorityList, useMainGoal } from '../ui/Focus';
 import { useResolver } from '../ui/Resolver';
 import { useCelebrate } from '../ui/Celebrate';
@@ -32,6 +35,7 @@ export function Cierre() {
   const resolver = useResolver();
   const celebrate = useCelebrate();
   const mainNow = useMainGoal(planToday, today);
+  const closeTime = useSetting('closeTime', DEFAULT_CLOSE_TIME);
 
   const [step, setStep] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -63,17 +67,11 @@ export function Cierre() {
   const suggestions = useMemo(() => suggestPriorities({ goals, reminders, day: tomorrow, previousPlan: planToday }), [goals, reminders, tomorrow, planToday]);
   const years = goals.filter((g) => g.horizon === 'year');
 
-  const addSuggestion = (t: string) => {
-    if (prios.some((p) => p.trim().toLowerCase() === t.toLowerCase())) return;
-    const i = prios.findIndex((p) => !p.trim());
-    if (i >= 0) setPrios(prios.map((p, j) => (j === i ? t : p)));
-  };
-
   async function finish() {
     const list = normalizePriorities(prios);
     await saveDayPlan(tomorrow, { priorities: list, prioDone: list.map(() => false), intention: intention.trim(), mainGoalId: mainId || null });
     await saveDayPlan(today, { closedAt: Date.now() });
-    celebrate({ label: 'Goodnight' });
+    celebrate({ label: 'Buenas noches' });
     setFinished(true);
   }
 
@@ -95,7 +93,7 @@ export function Cierre() {
     <>
       <header className={s.top}>
         <div>
-          <p className={s.kicker}>Night close · ~2 min</p>
+          <p className={s.kicker}>Unos 2 minutos</p>
           <h1>Cierre de la noche</h1>
           <p className="muted">{longDayLabel(today)}</p>
         </div>
@@ -125,7 +123,7 @@ export function Cierre() {
           )}
           {stillOpenToday.length > 0 ? (
             <Card className={s.warn}>
-              <p>Quedan {stillOpenToday.length} pendiente{stillOpenToday.length > 1 ? 's' : ''} abiertos. Ciérralos antes de dormir: hecho, reprogramado o con su motivo.</p>
+              <p>{stillOpenToday.length === 1 ? 'Queda 1 recordatorio abierto' : `Quedan ${stillOpenToday.length} recordatorios abiertos`}. Ciérralos antes de dormir: Hecho, Reprogramar o No hecho.</p>
               <Button variant="accent" onClick={() => resolver.openOverdue()}>Resolver ahora</Button>
             </Card>
           ) : (
@@ -147,12 +145,9 @@ export function Cierre() {
             </Card>
           </section>
           <section className={s.sec}>
-            <h2>Elige tus 3 prioridades</h2>
+            <h2>Prioridades para mañana</h2>
             <Card className={s.inputs}>
-              {prios.map((p, i) => (
-                <Input key={i} value={p} onChange={(e) => setPrios(prios.map((x, j) => (j === i ? e.target.value : x)))} placeholder={`Prioridad ${i + 1}`} aria-label={`Prioridad ${i + 1}`} />
-              ))}
-              {suggestions.length > 0 && <Row>{suggestions.map((sg) => <Chip key={sg} onClick={() => addSuggestion(sg)}>{sg}</Chip>)}</Row>}
+              <PriorityFields values={prios} onChange={setPrios} suggestions={suggestions} />
             </Card>
           </section>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -171,6 +166,9 @@ export function Cierre() {
                 {years.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
               </Select>
             )}
+          </Field>
+          <Field label="Hora de tu cierre de la noche">
+            {(id) => <Input id={id} type="time" value={closeTime} onChange={(e) => e.target.value && void setSetting('closeTime', e.target.value)} />}
           </Field>
           <Field label="Una frase de intención para mañana">
             {(id) => <Input id={id} value={intention} onChange={(e) => setIntention(e.target.value)} maxLength={120} placeholder="Ej.: Empiezo aunque no tenga ganas." autoFocus />}

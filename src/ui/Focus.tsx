@@ -20,7 +20,7 @@ export function useMainGoal(plan: DayPlan | undefined, day: DayKey) {
 }
 
 /** El «por qué» de la meta principal: lo primero que se lee al despertar. */
-export function WhyCard({ plan, day, big }: { plan: DayPlan | undefined; day: DayKey; big?: boolean }) {
+export function WhyCard({ plan, day, big, kicker = true }: { plan: DayPlan | undefined; day: DayKey; big?: boolean; kicker?: boolean }) {
   const goal = useMainGoal(plan, day);
   const goals = useGoals();
   if (!goal) return null;
@@ -29,7 +29,7 @@ export function WhyCard({ plan, day, big }: { plan: DayPlan | undefined; day: Da
     <Card imp={imp} className={`${s.why} ${big ? s.whyBig : ''}`}>
       <div className={s.whyTop}>
         <div>
-          <p className={s.whyKicker}>Tu meta principal</p>
+          {kicker && <p className={s.whyKicker}>Tu meta principal</p>}
           <Link to={`/meta/${goal.id}`} className={s.whyTitle}>{goal.title}</Link>
         </div>
         <ArtBadge art={artFor(goal.title, goal.category)} imp={imp} size={big ? 88 : 68} />
@@ -50,7 +50,7 @@ export function PriorityList({ plan, day, editable = true }: { plan: DayPlan | u
     while (done.length < items.length) done.push(false);
     done[i] = !done[i];
     await saveDayPlan(day, { prioDone: done });
-    if (done[i]) celebrate({ label: 'Priority' });
+    if (done[i]) celebrate({ label: 'Prioridad lista' });
   }
   if (items.length === 0) return null;
   return (
@@ -59,7 +59,7 @@ export function PriorityList({ plan, day, editable = true }: { plan: DayPlan | u
         const done = plan?.prioDone[i] ?? false;
         return (
           <li key={i}>
-            <button type="button" className={`${s.prio} ${done ? s.prioDone : ''}`} onClick={() => void toggle(i)} aria-pressed={done} disabled={!editable}>
+            <button type="button" className={`${s.prio} ${done ? s.prioDone : ''}`} onClick={() => void toggle(i)} aria-pressed={done} disabled={!editable} aria-label={`${done ? 'Desmarcar' : 'Marcar como hecha'} la prioridad ${i + 1}: ${p}`}>
               <span className={s.num}>{done ? <Icon name="check" size={18} strokeWidth={3.4} /> : i + 1}</span>
               <motion.span className={s.prioText} animate={{ opacity: done ? 0.55 : 1 }}>{p}</motion.span>
             </button>

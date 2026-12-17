@@ -20,7 +20,8 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
   const [title, setTitle] = useState('');
   const [why, setWhy] = useState('');
   const [category, setCategory] = useState<Category>('creatividad');
-  const [period, setPeriod] = useState('2027');
+  // Se parte del periodo pedido: así la etiqueta del periodo es válida desde el primer dibujo (aunque la hoja esté cerrada).
+  const [period, setPeriod] = useState(initial?.period ?? defaults?.period ?? '2027');
   const [parentId, setParentId] = useState<string>('');
   const [points, setPoints] = useState(10);
   const [priority, setPriority] = useState<Priority>('mid');
@@ -36,7 +37,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
     setParentId(initial?.parentId ?? defaults?.parentId ?? '');
     setPoints(initial?.points ?? 0);
     setPriority(initial?.priority ?? goals.find((g) => g.id === (defaults?.parentId ?? ''))?.priority ?? 'mid');
-  }, [open, initial, defaults]);
+  }, [open, initial, defaults?.period, defaults?.horizon, defaults?.parentId, defaults?.category]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ph = parentHorizon(horizon);
   const parentOptions = useMemo(
