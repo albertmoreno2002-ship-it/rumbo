@@ -15,6 +15,8 @@ import { MetaDetalle } from './screens/MetaDetalle';
 import { Hoy } from './screens/Hoy';
 import { Recuento } from './screens/Recuento';
 import { Recompensas } from './screens/Recompensas';
+import { Ayuda } from './screens/Ayuda';
+import { TourHost } from './ui/Tour';
 import { Arranque } from './screens/Arranque';
 import { Cierre } from './screens/Cierre';
 import { Repaso } from './screens/Repaso';
@@ -35,6 +37,7 @@ function Routing() {
         <Route path="mas/:section" element={<Mas />} />
         <Route path="recuento" element={<Recuento />} />
         <Route path="recompensas" element={<Recompensas />} />
+        <Route path="ayuda" element={<Ayuda />} />
         <Route path="yo" element={<Navigate to="/mas" replace />} />
         <Route path="repaso/:kind" element={<Repaso />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
@@ -65,6 +68,7 @@ export default function App() {
       <CelebrateProvider>
         <ResolverProvider>
           <Routing />
+          <TourHost />
         </ResolverProvider>
       </CelebrateProvider>
     </HashRouter>

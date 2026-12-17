@@ -1,0 +1,13 @@
+.backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.card {
+  position: relative; width: 100%; max-width: 420px; display: grid; gap: 12px; justify-items: center; text-align: center;
+  padding: 28px 22px 20px; background: var(--paper-2); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.card h2 { font-size: 1.6rem; }
+.card p { margin: 0; color: var(--ink-soft); }
+.skip { position: absolute; top: 10px; right: 14px; background: none; border: 0; padding: 8px; font-family: var(--font-display); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.ico { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper-3); }
+.dots { display: flex; gap: 8px; margin: 4px 0; }
+.dots span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); }
+.dots .on { background: var(--accent); }
+.actions { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 6px; }

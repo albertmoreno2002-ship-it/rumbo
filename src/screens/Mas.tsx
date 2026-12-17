@@ -238,6 +238,7 @@ export function Mas() {
       <nav className={s.menuList} aria-label="Más opciones">
         <MenuLink to="/recuento" icon="recount" title="¿Por qué no lo hice?" desc="Recuento de lo que no salió, sin juicio" />
         <MenuLink to="/recompensas" icon="gift" title="Recompensas" desc="Canjea tus puntos por premios que eliges tú" />
+        <MenuLink to="/ayuda" icon="help" title="Ayuda" desc="Cómo funciona Rumbo, en 4 pasos" />
         <MenuLink icon="clock" title="Historial de puntos" desc="Cómo has ido sumando" onClick={() => setHistory(true)} />
         {SECTIONS.map((x) => <MenuLink key={x.id} to={`/mas/${x.id}`} icon={x.icon} title={x.title} desc={x.desc} />)}
       </nav>
