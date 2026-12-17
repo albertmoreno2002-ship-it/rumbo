@@ -3,7 +3,7 @@ import { addReminder } from '../db/repo';
 import { useGoals } from '../db/hooks';
 import { fromLocalInput, quickSlots, toLocalInput } from '../lib/format';
 import { periodLabel } from '../lib/dates';
-import { Button, Chip, ErrorText, Field, Input, Row, Select, Sheet } from './kit';
+import { Button, Chip, DateTimeField, ErrorText, Field, Input, Row, Select, Sheet } from './kit';
 
 export function AddReminder({ open, onClose, goalId }: { open: boolean; onClose: () => void; goalId?: string | null }) {
   const goals = useGoals();
@@ -34,7 +34,7 @@ export function AddReminder({ open, onClose, goalId }: { open: boolean; onClose:
     <Sheet open={open} onClose={onClose} title="Nuevo recordatorio">
       <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <Field label="¿Qué quieres recordar?">{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Enviar propuesta" autoFocus />}</Field>
-        <Field label="Cuándo">{(id) => <Input id={id} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />}</Field>
+        <Field label="Cuándo">{(id) => <DateTimeField id={id} label="Hora" value={when} onChange={setWhen} />}</Field>
         <Row style={{ marginBottom: 12 }}>
           {quickSlots(Date.now()).map((q) => <Chip key={q.label} onClick={() => setWhen(toLocalInput(q.at))}>{q.label}</Chip>)}
         </Row>

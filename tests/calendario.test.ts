@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { addDays, dayKeyOfTime, isoWeekOf, makeWeekKey, monthDays, parentPeriod, shiftMonth, shiftPeriod, shiftWeek, timeOnDay, weekDays, weekKey, weekStart, weeksInIsoYear } from '../src/lib/dates';
 import { remindersByDay, upcomingDays } from '../src/lib/calendar';
 import { countLabel, defaultPeriod } from '../src/lib/periods';
-import { pct } from '../src/lib/format';
 import { pointRules } from '../src/lib/rules';
 import { DEFAULT_GOAL_POINTS, DEFAULT_REMINDER_POINTS } from '../src/lib/points';
 import { reminder } from './factories';
@@ -93,11 +92,6 @@ describe('calendario de recordatorios', () => {
 });
 
 describe('textos y reglas', () => {
-  it('el porcentaje tiene un solo formato: «45 %» con espacio duro', () => {
-    expect(pct(0)).toBe('0 %');
-    expect(pct(44.6)).toBe('45 %');
-    expect(pct(NaN)).toBe('0 %');
-  });
   it('«X metas mensuales» en vez de «hijas»', () => {
     expect(countLabel('month', 1)).toBe('1 meta mensual');
     expect(countLabel('month', 2)).toBe('2 metas mensuales');

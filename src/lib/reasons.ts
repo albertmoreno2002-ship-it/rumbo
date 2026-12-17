@@ -1,4 +1,5 @@
 import { weekKey } from './dates';
+import { pct as pctLabel } from './format';
 import { dueDay } from './reminders';
 import { REASON_LABEL, REASONS, type Goal, type Reason, type Reminder } from './types';
 
@@ -66,12 +67,11 @@ export function summarizeReasons(reminders: Reminder[]): string {
   if (list.length === 0) return 'Todavía no hay recordatorios marcados como «no hecho». Cuando los haya, aquí verás qué se repite.';
   const top = topReasons(reminders);
   const first = top[0];
-  const pct = Math.round(first.pct * 100);
   const tie = top.filter((t) => t.count === first.count);
   const head =
     tie.length > 1
       ? `Hay un empate entre ${tie.map((t) => `«${REASON_LABEL[t.reason].toLowerCase()}»`).join(' y ')} (${first.count} veces cada uno, de ${list.length} en total).`
-      : `El motivo más frecuente es «${REASON_LABEL[first.reason].toLowerCase()}»: ${first.count} de ${list.length} (${pct} %).`;
+      : `El motivo más frecuente es «${REASON_LABEL[first.reason].toLowerCase()}»: ${first.count} de ${list.length} (${pctLabel(first.pct * 100)}).`;
   const second = top.length > 1 && tie.length === 1 ? ` Le sigue «${REASON_LABEL[top[1].reason].toLowerCase()}» (${top[1].count}).` : '';
   return `${head}${second} ${ADVICE[first.reason]}`;
 }

@@ -32,3 +32,7 @@
 .actDone { background: var(--forest-2); color: #fff; }
 .act:active { transform: translateY(1px); }
 .empty { text-align: center; color: var(--ink-soft); padding: 14px; border: 2px dashed var(--ink-soft); border-radius: var(--radius); }
+
+/* Las etiquetas del fondo de deslizar viven en CSS: así no aparecen como texto duplicado para lectores de pantalla. */
+.bgDone::after { content: attr(data-label); }
+.bgMove::before { content: attr(data-label); }

@@ -5,6 +5,7 @@ import { Icon } from './Icons';
 import { CATEGORY_META } from '../lib/categories';
 import type { Category, Priority } from '../lib/types';
 import { PRIORITIES, PRIORITY_META } from '../lib/priority';
+import { HOURS, minuteOptions, pct, splitTime } from '../lib/format';
 
 const cx = (...a: Array<string | false | undefined | null>) => a.filter(Boolean).join(' ');
 
@@ -65,7 +66,7 @@ export function Card({ children, tight, className, style, imp, ...rest }: { chil
 export function ProgressBar({ value, label }: { value: number; label?: string }) {
   const v = Math.max(0, Math.min(100, value));
   return (
-    <div className={s.track} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progreso'}>
+    <div className={s.track} role="progressbar" aria-valuenow={Math.round(v)} aria-valuetext={pct(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progreso'}>
       <motion.div
         className={cx(s.fill, v >= 100 && s.fillDone, v === 0 && s.fillZero)}
         initial={false}
@@ -89,6 +90,32 @@ export function Field({ label, children, error }: { label: string; children: (id
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input className={s.input} {...p} />;
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={s.textarea} {...p} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select className={s.select} {...p} />;
+/** Hora de 24 horas con dos selectores (hora y minutos): se ve «22:00» en cualquier idioma del dispositivo. */
+export function TimeSelect24({ id, value, onChange, label }: { id?: string; value: string; onChange: (v: string) => void; label: string }) {
+  const { h, m } = splitTime(value);
+  return (
+    <div className={s.time} role="group" aria-label={`${label}: ${h}:${m}`}>
+      <select id={id} className={s.select} value={h} aria-label="Hora" onChange={(e) => onChange(`${e.target.value}:${m}`)}>
+        {HOURS.map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+      <span className={s.colon} aria-hidden="true">:</span>
+      <select className={s.select} value={m} aria-label="Minutos" onChange={(e) => onChange(`${h}:${e.target.value}`)}>
+        {minuteOptions(m).map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+    </div>
+  );
+}
+
+/** Fecha + hora de 24 horas. El valor es «AAAA-MM-DDTHH:MM», igual que un datetime-local. */
+export function DateTimeField({ id, value, onChange, min, label }: { id?: string; value: string; onChange: (v: string) => void; min?: string; label: string }) {
+  const [date = '', time = '09:00'] = value.split('T');
+  return (
+    <div className={s.dateTime}>
+      <input id={id} className={s.input} type="date" lang="es" value={date} min={min?.split('T')[0]} aria-label="Fecha" onChange={(e) => e.target.value && onChange(`${e.target.value}T${time}`)} required />
+      <TimeSelect24 value={time} label={label} onChange={(t) => onChange(`${date}T${t}`)} />
+    </div>
+  );
+}
 export const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <div className={s.row} style={style}>{children}</div>;
 export const ErrorText = ({ children }: { children?: ReactNode }) => (children ? <div className={s.error} role="alert">{children}</div> : null);
 

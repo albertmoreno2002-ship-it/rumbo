@@ -7,7 +7,7 @@ import { classify } from '../lib/reminders';
 import { dayKeyOfTime, longDayLabel, periodKeyFor } from '../lib/dates';
 import { derivedStatus } from '../lib/progress';
 import { hhmm } from '../lib/format';
-import { Button, Card, Field, Input, Row, Select } from '../ui/kit';
+import { Button, Card, Field, Input, Row, Select, TimeSelect24 } from '../ui/kit';
 import { PriorityFields } from '../ui/PriorityFields';
 import { useSetting } from '../db/hooks';
 import { setSetting } from '../db/repo';
@@ -168,7 +168,7 @@ export function Cierre() {
             )}
           </Field>
           <Field label="Hora de tu cierre de la noche">
-            {(id) => <Input id={id} type="time" value={closeTime} onChange={(e) => e.target.value && void setSetting('closeTime', e.target.value)} />}
+            {(id) => <TimeSelect24 id={id} label="Hora del cierre" value={closeTime} onChange={(v) => void setSetting('closeTime', v)} />}
           </Field>
           <Field label="Una frase de intención para mañana">
             {(id) => <Input id={id} value={intention} onChange={(e) => setIntention(e.target.value)} maxLength={120} placeholder="Ej.: Empiezo aunque no tenga ganas." autoFocus />}

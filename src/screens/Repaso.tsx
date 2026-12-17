@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useGoals, useHabitLogs, usePointEvents, useReminders, useReviews, useToday } from '../db/hooks';
 import { saveReview } from '../db/repo';
 import { periodKeyFor, shiftPeriod, addDays } from '../lib/dates';
+import { reviewPeriodLabel } from '../lib/periods';
 import { reviewStats, type ReviewKind } from '../lib/review';
 import { Button, Card, Field, ProgressBar, Row, Textarea } from '../ui/kit';
 import { PeriodStepper } from '../ui/PeriodStepper';
@@ -50,7 +51,7 @@ export function Repaso() {
 
   async function save() {
     await saveReview(kind, period, answers);
-    celebrate({ label: 'Review' });
+    celebrate({ label: 'Repaso guardado' });
     setSaved(true);
   }
 
@@ -58,8 +59,9 @@ export function Repaso() {
     <div className={s.page}>
       <header className={s.top}>
         <div>
-          <p className={s.kicker}>{kind === 'week' ? 'Domingo' : 'Día 1'} · guided review</p>
+          <p className={s.kicker}>Repaso guiado</p>
           <h1>Repaso {kind === 'week' ? 'semanal' : 'mensual'}</h1>
+          <p className={s.period}>{reviewPeriodLabel(kind, period)}</p>
         </div>
         <Sprout size={88} />
       </header>

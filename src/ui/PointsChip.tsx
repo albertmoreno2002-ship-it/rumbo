@@ -86,7 +86,7 @@ export function PointsHistory({ open, onClose }: { open: boolean; onClose: () =>
       <p className={s.note}>Lo que no haces no resta puntos. Queda anotado en «¿Por qué no lo hice?», sin castigo. Canjear una recompensa no baja tu total.</p>
       <div className={s.bars} aria-label="Puntos de los últimos 14 días">
         {last14.map((d) => (
-          <div key={d} className={s.barCol} title={`${d}: ${perDay.get(d) ?? 0} pts`}>
+          <div key={d} className={s.barCol} title={`${d}: ${perDay.get(d) ?? 0} puntos`}>
             <div className={`${s.bar} ${d === today ? s.today : ''}`} style={{ height: `${Math.max(4, ((perDay.get(d) ?? 0) / max) * 64)}px` }} />
           </div>
         ))}

@@ -10,3 +10,5 @@
 .form { display: grid; }
 .ok { color: var(--good); font-weight: 700; margin-top: 8px; }
 .prev { background: none; border: 0; text-decoration: underline; color: var(--ink-soft); text-align: left; padding: 6px 0; }
+
+.period { font-family: var(--font-display); font-weight: 900; font-size: 1.05rem; color: var(--ink-soft); margin-top: 4px; }

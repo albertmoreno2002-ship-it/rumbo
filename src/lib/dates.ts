@@ -174,7 +174,19 @@ export function parentPeriod(h: Horizon, key: string): string | null {
   }
 }
 
+/** ¿La meta tiene un periodo válido para su horizonte? (copias antiguas o editadas a mano pueden traerlo vacío). */
+export function hasPeriod(h: Horizon, key: string | undefined | null): boolean {
+  if (!key) return false;
+  switch (h) {
+    case 'year': return /^\d{4}$/.test(key);
+    case 'month': return /^\d{4}-(0[1-9]|1[0-2])$/.test(key);
+    case 'week': return /^\d{4}-W\d{2}$/.test(key);
+    case 'day': return /^\d{4}-\d{2}-\d{2}$/.test(key);
+  }
+}
+
 export function periodLabel(h: Horizon, key: string): string {
+  if (!hasPeriod(h, key)) return 'Sin fecha';
   switch (h) {
     case 'year': return key;
     case 'month': {

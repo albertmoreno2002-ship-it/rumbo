@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGoalTree } from '../db/hooks';
 import { pct } from '../lib/format';
-import { GOAL_NOUN } from '../lib/periods';
-import { ancestors, derivedStatus, goalProgress, hasParts } from '../lib/progress';
-import { childHorizon, periodLabel, shiftPeriod, toDayKey, periodKeyFor, parentPeriod, weekStart, type Horizon } from '../lib/dates';
-import { deleteGoal, newId, rescheduleGoal, setGoalDone, setSubtasks, updateGoal } from '../db/repo';
+import { GOAL_NOUN, defaultPeriod } from '../lib/periods';
+import { ancestors, derivedStatus, descendants, goalProgress, hasParts } from '../lib/progress';
+import { childHorizon, hasPeriod, periodLabel, shiftPeriod, toDayKey, periodKeyFor, parentPeriod, weekStart, type Horizon } from '../lib/dates';
+import { deleteGoal, newId, rescheduleGoal, setGoalDone, setGoalPeriod, setSubtasks, updateGoal } from '../db/repo';
 import { Button, Card, CategoryChip, Chip, IconButton, Input, ProgressBar, Row, Sheet } from '../ui/kit';
 import { ArtBadge } from '../ui/ArtBadge';
 import { artFor } from '../lib/artFor';
@@ -17,6 +17,7 @@ import { PeriodStepper } from '../ui/PeriodStepper';
 import { Icon } from '../ui/Icons';
 import { useCelebrate } from '../ui/Celebrate';
 import { Cherries } from '../ui/Art';
+import { deleteGoalConfirm, runIfConfirmed } from '../lib/confirm';
 import s from './detalle.module.css';
 
 const CHILD_TITLE: Record<Horizon, string> = { year: 'Metas del año', month: 'Metas del mes', week: 'Metas de la semana', day: 'Metas del día' };
@@ -52,6 +53,8 @@ export function MetaDetalle() {
   const kids = sortByPriority(tree.get(goal.id) ?? [], byId);
   const imp = effectivePriority(goal, byId);
   const ch = childHorizon(goal.horizon);
+  const undated = !hasPeriod(goal.horizon, goal.period);
+  const confirmCopy = deleteGoalConfirm(goal.title, descendants(goal.id, tree).length);
   const crumbs = ancestors(goal, byId).reverse();
 
   const childDefault = (): string => {
@@ -118,8 +121,8 @@ export function MetaDetalle() {
             </Button>
           )}
           <Button size="small" onClick={() => setEditOpen(true)}><Icon name="edit" size={16} /> Editar</Button>
-          <Button size="small" onClick={() => { setMovePeriod(shiftPeriod(goal.horizon, goal.period, 1)); setMoveOpen(true); }}>
-            <Icon name="clock" size={16} /> Reprogramar
+          <Button size="small" onClick={() => { setMovePeriod(undated ? defaultPeriod(goal.horizon) : shiftPeriod(goal.horizon, goal.period, 1)); setMoveOpen(true); }}>
+            <Icon name="clock" size={16} /> {undated ? 'Fijar fecha' : 'Reprogramar'}
           </Button>
           <IconButton icon="trash" label="Eliminar meta" onClick={() => setDelOpen(true)} />
         </Row>
@@ -174,21 +177,23 @@ export function MetaDetalle() {
       <GoalForm open={editOpen} onClose={() => setEditOpen(false)} goals={goals} initial={goal} />
       {ch && <GoalForm open={childOpen} onClose={() => setChildOpen(false)} goals={goals} defaults={{ horizon: ch, period: childDefault(), parentId: goal.id, category: goal.category }} />}
 
-      <Sheet open={moveOpen} onClose={() => setMoveOpen(false)} title="Reprogramar meta">
-        <p className="muted" style={{ marginBottom: 12 }}>Elige el nuevo periodo. Quedará marcada como reprogramada: nada se oculta.</p>
+      <Sheet open={moveOpen} onClose={() => setMoveOpen(false)} title={undated ? 'Fijar fecha' : 'Reprogramar meta'}>
+        <p className="muted" style={{ marginBottom: 12 }}>{undated ? 'Elige el periodo en el que quieres cumplir esta meta.' : 'Elige el nuevo periodo. Quedará marcada como reprogramada: nada se oculta.'}</p>
         <PeriodStepper horizon={goal.horizon} period={movePeriod} onChange={setMovePeriod} />
         <Row style={{ justifyContent: 'flex-end', marginTop: 16 }}>
           <Button variant="ghost" onClick={() => setMoveOpen(false)}>Cancelar</Button>
-          <Button variant="accent" disabled={movePeriod === goal.period} onClick={async () => { await rescheduleGoal(goal.id, movePeriod); setMoveOpen(false); }}>Mover</Button>
+          <Button variant="accent" disabled={movePeriod === goal.period} onClick={async () => { await (undated ? setGoalPeriod(goal.id, movePeriod) : rescheduleGoal(goal.id, movePeriod)); setMoveOpen(false); }}>{undated ? 'Fijar' : 'Mover'}</Button>
         </Row>
       </Sheet>
 
-      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="¿Eliminar esta meta?">
-        <p style={{ marginBottom: 12 }}>Se eliminará «{goal.title}»{kids.length ? ' y todo lo que cuelga de ella' : ''}. Los puntos ya ganados se conservan en el historial salvo los de metas que dejen de existir.</p>
-        <Row style={{ justifyContent: 'flex-end' }}>
-          <Button variant="ghost" onClick={() => setDelOpen(false)}>Cancelar</Button>
-          <Button variant="danger" onClick={async () => { await deleteGoal(goal.id); nav('/anio', { replace: true }); }}>Eliminar</Button>
-        </Row>
+      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title={confirmCopy.title}>
+        <div role="alertdialog" aria-label={confirmCopy.title} aria-describedby="del-msg">
+          <p id="del-msg" style={{ marginBottom: 12 }}>{confirmCopy.message}</p>
+          <Row style={{ justifyContent: 'flex-end' }}>
+            <Button variant="ghost" onClick={() => setDelOpen(false)}>{confirmCopy.cancel}</Button>
+            <Button variant="danger" onClick={async () => { await runIfConfirmed(true, async () => { await deleteGoal(goal.id); nav('/anio', { replace: true }); }); }}>{confirmCopy.confirm}</Button>
+          </Row>
+        </div>
       </Sheet>
     </div>
   );

@@ -38,8 +38,8 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
       exit={{ opacity: 0, x: 80, scale: 0.9, transition: { duration: 0.25 } }}
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
     >
-      <motion.div className={`${s.bg} ${s.bgDone}`} style={{ opacity: bgDone }} aria-hidden="true"><Icon name="check" size={22} strokeWidth={3} /> Hecho</motion.div>
-      <motion.div className={`${s.bg} ${s.bgMove}`} style={{ opacity: bgMove }} aria-hidden="true">Reprogramar <Icon name="clock" size={22} /></motion.div>
+      <motion.div className={`${s.bg} ${s.bgDone}`} data-label="Hecho" style={{ opacity: bgDone }} aria-hidden="true"><Icon name="check" size={22} strokeWidth={3} /></motion.div>
+      <motion.div className={`${s.bg} ${s.bgMove}`} data-label="Reprogramar" style={{ opacity: bgMove }} aria-hidden="true"><Icon name="clock" size={22} /></motion.div>
       <motion.div
         className={`${s.card} ${view === 'overdue' ? s.overdue : ''}`}
         data-imp={imp}

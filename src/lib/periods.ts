@@ -17,6 +17,13 @@ export function periodKicker(h: 'month' | 'week', period: string, today = toDayK
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** Encabezado de un repaso: solo el periodo («Semana 51 · 14–20 dic», «Diciembre 2026»). */
+export function reviewPeriodLabel(kind: 'week' | 'month', period: string): string {
+  if (kind === 'week') return `Semana ${parseWeekKey(period).week} · ${weekRangeLabel(period)}`;
+  const label = periodLabel('month', period);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 export const GOAL_NOUN: Record<Horizon, { one: string; many: string; adj: string }> = {
   year: { one: 'meta anual', many: 'metas anuales', adj: 'anual' },
   month: { one: 'meta mensual', many: 'metas mensuales', adj: 'mensual' },

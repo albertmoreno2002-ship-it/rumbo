@@ -6,7 +6,7 @@ import { completeReminderById, notDoneReminderById, rescheduleReminderById } fro
 import { classify, rescheduleCount } from '../lib/reminders';
 import { fromLocalInput, quickSlots, relativeDue, toLocalInput } from '../lib/format';
 import { REASONS, REASON_LABEL, type Reason } from '../lib/types';
-import { Button, Chip, ErrorText, Field, Input, Row, Sheet } from './kit';
+import { Button, Chip, DateTimeField, ErrorText, Field, Input, Row, Sheet } from './kit';
 import { Icon } from './Icons';
 import { useCelebrate } from './Celebrate';
 import s from './resolver.module.css';
@@ -144,7 +144,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onResolved, onMode }: { id
           {mode === 'reschedule' && (
             <form onSubmit={(e) => { e.preventDefault(); void reschedule(); }}>
               <Field label="Nueva fecha y hora (obligatorio)">
-                {(fid) => <Input id={fid} type="datetime-local" value={when} min={toLocalInput(now)} onChange={(e) => { setWhen(e.target.value); setError(''); }} required />}
+                {(fid) => <DateTimeField id={fid} label="Hora" value={when} min={toLocalInput(now)} onChange={(v) => { setWhen(v); setError(''); }} />}
               </Field>
               <Row>
                 {quickSlots(now).map((q) => <Chip key={q.label} onClick={() => { setWhen(toLocalInput(q.at)); setError(''); }} on={when === toLocalInput(q.at)}>{q.label}</Chip>)}

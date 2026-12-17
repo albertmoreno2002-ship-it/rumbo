@@ -7,7 +7,7 @@ import { DEFAULT_CLOSE_TIME } from '../lib/plan';
 import type { ThemePref } from '../lib/theme';
 import { habitStreaks } from '../lib/stats';
 import type { Habit } from '../lib/types';
-import { Button, Card, Chip, Field, Input, Row, Select } from '../ui/kit';
+import { Button, Card, Chip, Field, Row, Select, TimeSelect24 } from '../ui/kit';
 import { PointsHistory, PointsSummary } from '../ui/PointsChip';
 import { pointRules } from '../lib/rules';
 import { HabitForm } from '../ui/HabitForm';
@@ -58,7 +58,7 @@ function Ajustes() {
           )}
         </Field>
         <Field label="Hora del cierre de la noche">
-          {(id) => <Input id={id} type="time" value={closeTime} onChange={(e) => e.target.value && void setSetting('closeTime', e.target.value)} />}
+          {(id) => <TimeSelect24 id={id} label="Hora del cierre" value={closeTime} onChange={(v) => void setSetting('closeTime', v)} />}
         </Field>
         <Field label="Meta principal (su «por qué» abre tu mañana)">
           {(id) => (

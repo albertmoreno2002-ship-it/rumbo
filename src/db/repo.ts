@@ -77,6 +77,11 @@ export async function rescheduleGoal(id: string, newPeriod: string): Promise<voi
   await updateGoal(id, { period: newPeriod, status: 'rescheduled', rescheduledFrom: g.period });
 }
 
+/** Pone fecha a una meta que no la tenía. No es una reprogramación: no deja marca de «reprogramada». */
+export async function setGoalPeriod(id: string, period: string): Promise<void> {
+  await updateGoal(id, { period });
+}
+
 /** Borrado lógico de la meta y de todas sus descendientes. */
 export async function deleteGoal(id: string): Promise<void> {
   const all = await db.goals.toArray();

@@ -64,14 +64,14 @@ export function Arranque() {
       <WhyCard plan={plan} day={today} big />
 
       <section className={s.sec}>
-        <h2>Tus 3 prioridades</h2>
+        <h2>Tus 3 prioridades de hoy</h2>
         {hasPlan ? (
           <PriorityList plan={plan} day={today} editable={false} />
         ) : (
           <Card className={s.draft}>
             <p className="muted">Elige hasta {PRIORITY_COUNT} prioridades para hoy.</p>
             <PriorityFields values={draft} onChange={setDraft} suggestions={suggestions} />
-            <Button variant="forest" onClick={() => void savePriorities()} disabled={!draft.some((d) => d.trim())}>Guardar prioridades</Button>
+            <Button variant="forest" onClick={() => void savePriorities()} disabled={!draft.some((d) => d.trim())}>Elegir prioridades</Button>
           </Card>
         )}
       </section>

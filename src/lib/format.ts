@@ -50,5 +50,26 @@ export function quickSlots(now: number): Array<{ label: string; at: number }> {
   return slots;
 }
 
-/** Porcentaje con un solo formato en toda la app: «45 %» (con espacio duro, como pide la norma). */
-export const pct = (n: number): string => `${Math.round(Number.isFinite(n) ? n : 0)}\u00a0%`;
+/** Espacio fino que no se parte de línea (U+202F): separa la cifra del símbolo sin que «45» y «%» queden en líneas distintas. */
+export const THIN_SPACE = '\u202f';
+
+/** Porcentaje con un solo formato en toda la app, en texto y para lectores de pantalla: «45 %». */
+export const pct = (n: number): string => `${Math.round(Number.isFinite(n) ? n : 0)}${THIN_SPACE}%`;
+
+/** Horas 00–23 para el selector de 24 horas. */
+export const HOURS = Array.from({ length: 24 }, (_, i) => pad(i));
+
+/** Minutos de 5 en 5; si el valor actual no es múltiplo de 5 (p. ej. «en 1 hora» a las 15:32), también se ofrece. */
+export function minuteOptions(current?: string): string[] {
+  const base = Array.from({ length: 12 }, (_, i) => pad(i * 5));
+  if (current && /^\d{2}$/.test(current) && !base.includes(current)) return [...base, current].sort();
+  return base;
+}
+
+/** «22:00» → { h: '22', m: '00' }. Un valor inválido cae en la hora por defecto. */
+export function splitTime(v: string, fallback = '22:00'): { h: string; m: string } {
+  const ok = /^([01]\d|2[0-3]):([0-5]\d)$/.test(v) ? v : fallback;
+  const [h, m] = ok.split(':');
+  return { h, m };
+}
+
