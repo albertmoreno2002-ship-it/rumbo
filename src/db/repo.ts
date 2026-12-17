@@ -5,11 +5,12 @@ import {
   goalPointDiff, habitEventId, reminderEventId, weeklyEventId,
 } from '../lib/points';
 import { buildTree, descendants } from '../lib/progress';
+import { balance, normalizeCost } from '../lib/rewards';
 import {
   completeReminder, createReminder, markNotDone, rescheduleReminder, type Result,
 } from '../lib/reminders';
 import type {
-  Category, DayPlan, Goal, GoalStatus, Priority, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
+  Category, DayPlan, Goal, Redemption, Reward, GoalStatus, Priority, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
 } from '../lib/types';
 import type { Horizon } from '../lib/dates';
 
@@ -296,3 +297,69 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
 }
 
 export type { HabitLog };
+
+// ───────────────────────── Recompensas ─────────────────────────
+
+export async function createReward(input: { name: string; cost: number }): Promise<Reward> {
+  const name = input.name.trim();
+  const cost = normalizeCost(input.cost);
+  if (!name) throw new Error('Ponle un nombre a la recompensa.');
+  if (!cost) throw new Error('El coste debe ser un número de puntos mayor que 0.');
+  const t = now();
+  const reward: Reward = { id: newId(), name, cost, createdAt: t, updatedAt: t };
+  await db.rewards.add(reward);
+  notifyLocalChange();
+  return reward;
+}
+
+export async function updateReward(id: string, patch: { name?: string; cost?: number }): Promise<void> {
+  const next: Partial<Reward> = {};
+  if (patch.name !== undefined) {
+    if (!patch.name.trim()) throw new Error('Ponle un nombre a la recompensa.');
+    next.name = patch.name.trim();
+  }
+  if (patch.cost !== undefined) {
+    const cost = normalizeCost(patch.cost);
+    if (!cost) throw new Error('El coste debe ser un número de puntos mayor que 0.');
+    next.cost = cost;
+  }
+  await db.rewards.update(id, { ...next, updatedAt: now() });
+  notifyLocalChange();
+}
+
+/** Borrado lógico: los canjes ya hechos conservan su nombre y coste. */
+export async function deleteReward(id: string): Promise<void> {
+  await db.rewards.update(id, { deleted: true, updatedAt: now() });
+  notifyLocalChange();
+}
+
+export type RedeemResult =
+  | { ok: true; redemption: Redemption }
+  | { ok: false; reason: 'missing' }
+  | { ok: false; reason: 'insufficient'; missing: number };
+
+/**
+ * Canjea una recompensa. Todo ocurre en una transacción: se lee el saldo y se escribe el canje
+ * sin que otro toque pueda colarse (dos canjes seguidos no gastan puntos que no hay).
+ * No toca los eventos de puntos: el total histórico y el nivel se mantienen.
+ */
+export async function redeemReward(rewardId: string, day: DayKey = toDayKey()): Promise<RedeemResult> {
+  const res = await db.transaction('rw', db.rewards, db.redemptions, db.pointEvents, async (): Promise<RedeemResult> => {
+    const reward = await db.rewards.get(rewardId);
+    if (!reward || reward.deleted) return { ok: false, reason: 'missing' };
+    const bal = balance(await db.pointEvents.toArray(), await db.redemptions.toArray());
+    if (bal.available < reward.cost) return { ok: false, reason: 'insufficient', missing: reward.cost - bal.available };
+    const t = now();
+    const redemption: Redemption = { id: newId(), rewardId, label: reward.name, cost: reward.cost, day, createdAt: t, updatedAt: t };
+    await db.redemptions.add(redemption);
+    return { ok: true, redemption };
+  });
+  if (res.ok) notifyLocalChange();
+  return res;
+}
+
+/** Deshace un canje: los puntos vuelven a estar disponibles. */
+export async function undoRedemption(id: string): Promise<void> {
+  await db.redemptions.update(id, { deleted: true, updatedAt: now() });
+  notifyLocalChange();
+}

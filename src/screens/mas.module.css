@@ -21,3 +21,6 @@
 .menuText { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .menuText strong { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
 .menuText small { color: var(--ink-soft); font-size: 0.82rem; }
+.rules { display: grid; gap: 10px; margin: 0; }
+.rules dt { font-family: var(--font-display); font-weight: 800; }
+.rules dd { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }

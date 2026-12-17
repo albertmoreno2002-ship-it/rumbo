@@ -14,6 +14,7 @@ import { LegacyHome } from './screens/LegacyHome';
 import { MetaDetalle } from './screens/MetaDetalle';
 import { Hoy } from './screens/Hoy';
 import { Recuento } from './screens/Recuento';
+import { Recompensas } from './screens/Recompensas';
 import { Arranque } from './screens/Arranque';
 import { Cierre } from './screens/Cierre';
 import { Repaso } from './screens/Repaso';
@@ -33,6 +34,7 @@ function Routing() {
         <Route path="mas" element={<Mas />} />
         <Route path="mas/:section" element={<Mas />} />
         <Route path="recuento" element={<Recuento />} />
+        <Route path="recompensas" element={<Recompensas />} />
         <Route path="yo" element={<Navigate to="/mas" replace />} />
         <Route path="repaso/:kind" element={<Repaso />} />
         <Route path="meta/:id" element={<MetaDetalle />} />

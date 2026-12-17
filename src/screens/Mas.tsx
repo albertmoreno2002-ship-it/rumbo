@@ -9,6 +9,7 @@ import { habitStreaks } from '../lib/stats';
 import type { Habit } from '../lib/types';
 import { Button, Card, Chip, Field, Input, Row, Select } from '../ui/kit';
 import { PointsHistory, PointsSummary } from '../ui/PointsChip';
+import { pointRules } from '../lib/rules';
 import { HabitForm } from '../ui/HabitForm';
 import { Icon } from '../ui/Icons';
 import { Lemon } from '../ui/Art';
@@ -236,9 +237,21 @@ export function Mas() {
 
       <nav className={s.menuList} aria-label="Más opciones">
         <MenuLink to="/recuento" icon="recount" title="¿Por qué no lo hice?" desc="Recuento de lo que no salió, sin juicio" />
+        <MenuLink to="/recompensas" icon="gift" title="Recompensas" desc="Canjea tus puntos por premios que eliges tú" />
         <MenuLink icon="clock" title="Historial de puntos" desc="Cómo has ido sumando" onClick={() => setHistory(true)} />
         {SECTIONS.map((x) => <MenuLink key={x.id} to={`/mas/${x.id}`} icon={x.icon} title={x.title} desc={x.desc} />)}
       </nav>
+
+      <section className={s.section} aria-labelledby="h-reglas">
+        <h2 id="h-reglas">Cómo ganas puntos</h2>
+        <Card tight>
+          <dl className={s.rules}>
+            {pointRules().map((r) => (
+              <div key={r.title}><dt>{r.title}</dt><dd>{r.text}</dd></div>
+            ))}
+          </dl>
+        </Card>
+      </section>
 
       <PointsHistory open={history} onClose={() => setHistory(false)} />
     </div>

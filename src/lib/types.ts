@@ -86,6 +86,22 @@ export const REASON_LABEL: Record<Reason, string> = {
   otra_cosa: 'Otra cosa',
 };
 
+/** Premio que define la persona y que puede canjear con sus puntos. */
+export interface Reward extends Base {
+  name: string;
+  /** Puntos que cuesta (entero ≥ 1). */
+  cost: number;
+}
+
+/** Un canje: gasta puntos disponibles pero NO resta del total histórico. */
+export interface Redemption extends Base {
+  rewardId: string;
+  /** Nombre y coste al momento del canje (la recompensa puede cambiar o borrarse después). */
+  label: string;
+  cost: number;
+  day: DayKey;
+}
+
 export type ReminderStatus = 'open' | 'done' | 'notdone';
 
 export interface ReminderEvent {

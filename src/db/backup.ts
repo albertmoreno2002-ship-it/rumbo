@@ -47,6 +47,11 @@ export function parseBackup(text: string): Backup {
         if (bad) throw new Error(`Hay puntos que no son números en «${t}». La copia está dañada.`);
       }
     }
+    if (t === 'rewards' || t === 'redemptions') {
+      for (const r of rows as Array<Record<string, unknown>>) {
+        if (typeof r.cost !== 'number' || !Number.isFinite(r.cost)) throw new Error(`Hay un coste que no es número en «${t}». La copia está dañada.`);
+      }
+    }
     tables[t] = rows as Array<Record<string, unknown>>;
   }
   return { app: 'rumbo', version: 1, exportedAt: Number(b.exportedAt) || 0, tables };

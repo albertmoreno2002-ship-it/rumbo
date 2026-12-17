@@ -69,7 +69,7 @@ export function CelebrateProvider({ children }: { children: ReactNode }) {
                 transition={{ type: 'spring', stiffness: 380, damping: 18 }}
               >
                 {b.points ? `+${b.points}` : '✓'}
-                <span className={s.label}>{b.label ?? 'Done'}</span>
+                <span className={s.label}>{b.label ?? 'Hecho'}</span>
               </motion.div>
             </motion.div>
           ))}

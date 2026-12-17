@@ -5,7 +5,7 @@ import { db } from './db';
 import { buildTree } from '../lib/progress';
 import { toDayKey, type DayKey } from '../lib/dates';
 import { pendingCount } from '../lib/reminders';
-import type { DayPlan, Goal, Habit, HabitLog, PointEvent, Reminder, Review } from '../lib/types';
+import type { DayPlan, Goal, Habit, HabitLog, PointEvent, Redemption, Reminder, Review, Reward } from '../lib/types';
 
 const EMPTY: never[] = [];
 
@@ -42,6 +42,14 @@ export function useReminders(): Reminder[] {
 export function useReviews(): Review[] {
   const rows = useLiveQuery(() => db.reviews.toArray(), []);
   return useMemo(() => (rows ?? EMPTY).filter((r) => !r.deleted), [rows]);
+}
+export function useRewards(): Reward[] {
+  const rows = useLiveQuery(() => db.rewards.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((r) => !r.deleted).sort((a, b) => a.cost - b.cost || a.createdAt - b.createdAt), [rows]);
+}
+export function useRedemptions(): Redemption[] {
+  const rows = useLiveQuery(() => db.redemptions.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((r) => !r.deleted).sort((a, b) => b.createdAt - a.createdAt), [rows]);
 }
 export function useDayPlan(day: DayKey): DayPlan | undefined {
   return useLiveQuery(() => db.dayPlans.get(day), [day]);
