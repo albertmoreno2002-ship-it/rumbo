@@ -8,3 +8,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Solo en desarrollo: acceso a la base desde la consola del navegador para depurar.
+if (import.meta.env.DEV) {
+  void import('./db/db').then((m) => ((window as unknown as { __db: unknown }).__db = m.db));
+}

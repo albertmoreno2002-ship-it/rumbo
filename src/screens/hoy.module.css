@@ -5,3 +5,5 @@
 .date::first-letter { text-transform: uppercase; }
 .sun { flex: none; color: var(--ink); }
 .section { display: grid; gap: 10px; }
+.alert { display: flex; align-items: center; gap: 8px; color: var(--pink); }
+.badge { background: var(--pink); color: var(--pink-ink); border-radius: 999px; padding: 0 10px; font-size: 1rem; }

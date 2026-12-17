@@ -1,0 +1,32 @@
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.item { position: relative; border-radius: var(--radius); }
+.bg {
+  position: absolute; inset: 0; border-radius: var(--radius); display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; padding: 0 22px; border: 2px solid var(--line);
+}
+.bgDone { background: var(--forest-2); color: #fff; justify-content: flex-start; }
+.bgMove { background: var(--pink); color: var(--pink-ink); justify-content: flex-end; }
+.card {
+  position: relative; background: var(--paper-2); border: 2px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 12px 14px; display: grid; gap: 8px; touch-action: pan-y; cursor: grab;
+}
+.overdue { border-color: var(--pink); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 3px 3px 0 var(--pink), 0 0 0 0 color-mix(in srgb, var(--pink) 45%, transparent); }
+  50% { box-shadow: 3px 3px 0 var(--pink), 0 0 0 8px color-mix(in srgb, var(--pink) 0%, transparent); }
+}
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.title { font-size: 1.15rem; }
+.pts { font-weight: 700; color: var(--ink-soft); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.when { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+.late { color: var(--pink); }
+.actions { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; }
+.act {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 4px 6px;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.85rem;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--paper);
+}
+.actDone { background: var(--forest-2); color: #fff; }
+.act:active { transform: translateY(1px); }
+.empty { text-align: center; color: var(--ink-soft); padding: 14px; border: 2px dashed var(--ink-soft); border-radius: var(--radius); }

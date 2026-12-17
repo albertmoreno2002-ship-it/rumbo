@@ -9,6 +9,8 @@ import { Metas } from './screens/Metas';
 import { MetaDetalle } from './screens/MetaDetalle';
 import { Hoy } from './screens/Hoy';
 import { Yo } from './screens/Yo';
+import { Recuento } from './screens/Recuento';
+import { ResolverProvider } from './ui/Resolver';
 
 function Routing() {
   useApplyTheme();
@@ -17,6 +19,7 @@ function Routing() {
       <Route element={<Shell />}>
         <Route index element={<Metas />} />
         <Route path="hoy" element={<Hoy />} />
+        <Route path="recuento" element={<Recuento />} />
         <Route path="yo" element={<Yo />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -39,7 +42,9 @@ export default function App() {
   return (
     <HashRouter>
       <CelebrateProvider>
-        <Routing />
+        <ResolverProvider>
+          <Routing />
+        </ResolverProvider>
       </CelebrateProvider>
     </HashRouter>
   );

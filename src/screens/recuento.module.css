@@ -1,0 +1,23 @@
+.page { display: grid; gap: 20px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; }
+.section { display: grid; gap: 10px; }
+.summary { display: grid; gap: 10px; background: color-mix(in srgb, #ffd96b 22%, var(--paper-2)); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.stats strong { display: block; font-family: var(--font-display); font-size: 1.8rem; line-height: 1; }
+.stats span { font-size: 0.75rem; color: var(--ink-soft); }
+.bars { display: grid; gap: 8px; }
+.barRow { display: grid; grid-template-columns: 8.5rem 1fr 2ch; gap: 8px; align-items: center; font-size: 0.85rem; }
+.barLabel { font-weight: 700; line-height: 1.15; }
+.track { height: 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--paper-3); overflow: hidden; }
+.fill { height: 100%; background: var(--pink); }
+.barNum { font-weight: 700; text-align: right; }
+.slip { padding: 4px 0; }
+.week { display: grid; gap: 10px; }
+.weekHead { display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; }
+.weekHead small { font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); }
+.goalBlock { display: grid; gap: 6px; padding-top: 6px; border-top: 1.5px dashed color-mix(in srgb, var(--ink-soft) 55%, transparent); }
+.goalName { font-weight: 700; }
+.item { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.itemTitle { flex: 1 1 10rem; }
+.note { flex-basis: 100%; font-size: 0.82rem; color: var(--ink-soft); font-style: italic; }

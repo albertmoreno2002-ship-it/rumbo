@@ -33,3 +33,17 @@
 .active { color: var(--ink); }
 .active .iconWrap { background: var(--pink); color: var(--pink-ink); border-color: var(--line); transform: translateY(-4px); box-shadow: var(--shadow-sm); }
 .tabLabel { line-height: 1; }
+
+.overdue {
+  display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); max-width: 528px; margin: 0 auto 6px;
+  padding: 8px 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--pink); color: var(--pink-ink);
+  font-weight: 700; box-shadow: var(--shadow-sm); animation: nudge 2.6s ease-in-out infinite;
+}
+.overdue span { flex: 1; text-align: left; }
+.overdue strong { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
+.count {
+  position: absolute; top: -6px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: var(--forest); color: var(--paper-2); border: 2px solid var(--paper-2); font-size: 0.7rem; font-weight: 700; display: grid; place-items: center;
+}
+[data-theme='dark'] .count { color: #0f1a14; }

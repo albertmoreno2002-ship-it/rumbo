@@ -1,0 +1,5 @@
+.host { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 110; display: grid; gap: 8px; justify-items: center; padding: 0 12px; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; max-width: 536px; padding: 10px 12px; background: var(--pink); color: var(--pink-ink); border: 2px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.go { font-family: var(--font-display); font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--pink-ink); background: transparent; color: var(--pink-ink); }
+.x { background: none; border: 0; color: var(--pink-ink); padding: 4px; }

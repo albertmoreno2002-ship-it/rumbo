@@ -133,3 +133,22 @@ describe('insignia (Badging API)', () => {
     await expect(updateBadge(2, nav)).resolves.toBe(false);
   });
 });
+
+import { quickSlots, relativeDue, fromLocalInput, toLocalInput } from '../src/lib/format';
+
+describe('formato de recordatorios', () => {
+  it('relativeDue para vencidos y futuros', () => {
+    expect(relativeDue(NOW - 5 * 60_000, NOW)).toBe('venció hace 5 min');
+    expect(relativeDue(NOW - 3 * H, NOW)).toBe('venció hace 3 h');
+    expect(relativeDue(NOW - 50 * H, NOW)).toBe('venció hace 2 días');
+    expect(relativeDue(NOW + 2 * H, NOW)).toBe('hoy 14:00');
+    expect(relativeDue(NOW + 21 * H, NOW)).toBe('mañana 09:00');
+  });
+  it('datetime-local ida y vuelta', () => {
+    expect(fromLocalInput(toLocalInput(NOW))).toBe(NOW);
+    expect(fromLocalInput('')).toBeNull();
+  });
+  it('quickSlots siempre devuelve horas futuras', () => {
+    for (const s of quickSlots(NOW)) expect(s.at).toBeGreaterThan(NOW);
+  });
+});
