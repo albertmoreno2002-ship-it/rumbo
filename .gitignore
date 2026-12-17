@@ -7,3 +7,4 @@ dist
 dev-dist
 *.tsbuildinfo
 firebase-debug.log
+.tools

@@ -217,7 +217,7 @@ En Año: **Copiar metas 2027** (texto de todas las metas anuales, mensuales y se
 
 ### Pruebas
 - `npm test`: 222 pruebas (puntos, listas, tablero, repaso anual, cuentas, migraciones…).
-- `npm run test:emulador`: pruebas de inicio de sesión y reglas contra el **emulador de Firebase** (Auth 9099 + Firestore 8080; nunca tocan la nube real). Necesitan Java 21+ y `firebase-tools`; ver `tests-emulador/`. Comprueban: crear invitado sin cerrar la sesión del administrador, entrar como invitado, que un invitado no lee lo del administrador ni al revés, desactivar/reactivar, nueva contraseña, eliminar, migración anónima→administrador sin perder datos y el candado de `config/admin`.
+- `npm run test:emulador`: pruebas de inicio de sesión y reglas contra el **emulador de Firebase** (Auth 9099 + Firestore 8080; nunca tocan la nube real). Necesitan **Java 25 o superior** (lo exige `firebase-tools`; en esta máquina hay un JRE en `.tools/jdk25`, ignorado por git: `export PATH="$PWD/.tools/jdk25/jdk-25.0.5.1+2-jre/Contents/Home/bin:$PATH"`) y `firebase-tools`; ver `tests-emulador/`. Comprueban: crear invitado sin cerrar la sesión del administrador, entrar como invitado, que un invitado no lee lo del administrador ni al revés, desactivar/reactivar, nueva contraseña, eliminar, migración anónima→administrador sin perder datos y el candado de `config/admin`.
 - Para usar la app contra el emulador en local: `VITE_FIREBASE_EMULATOR=1 npm run dev`.
 
 ## Limitaciones conocidas y pendientes

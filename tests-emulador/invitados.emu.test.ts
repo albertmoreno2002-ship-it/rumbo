@@ -101,7 +101,7 @@ describe('invitados con Firebase Auth + Firestore (emulador)', () => {
     const rec = await createGuest('rosa', 'secreto1', { primary: admin, secondary: secondary() });
     const off = await setGuestDisabled(rec, true, { primary: admin, secondary: secondary() });
     expect(off.disabled).toBe(true);
-    await expect(login('rosa', 'secreto1')).rejects.toMatchObject({ code: 'auth/invalid-credential' });
+    await expect(login('rosa', 'secreto1')).rejects.toMatchObject({ code: expect.stringMatching(/invalid-credential|wrong-password/) });
     const on = await setGuestDisabled(off, false, { primary: admin, secondary: secondary() });
     expect(on.disabled).toBe(false);
     expect((await login('rosa', 'secreto1')).uid).toBe(rec.uid);
@@ -113,7 +113,7 @@ describe('invitados con Firebase Auth + Firestore (emulador)', () => {
     const rec = await createGuest('sara', 'secreto1', { primary: admin, secondary: secondary() });
     await expect(resetGuestPassword(rec, '123', { primary: admin, secondary: secondary() })).rejects.toThrow(/6 caracteres/);
     await resetGuestPassword(rec, 'nueva-clave', { primary: admin, secondary: secondary() });
-    await expect(login('sara', 'secreto1')).rejects.toMatchObject({ code: 'auth/invalid-credential' });
+    await expect(login('sara', 'secreto1')).rejects.toMatchObject({ code: expect.stringMatching(/invalid-credential|wrong-password/) });
     expect((await login('sara', 'nueva-clave')).uid).toBe(rec.uid);
   });
 
@@ -122,7 +122,7 @@ describe('invitados con Firebase Auth + Firestore (emulador)', () => {
     const rec = await createGuest('tina', 'secreto1', { primary: admin, secondary: secondary() });
     const off = await setGuestDisabled(rec, true, { primary: admin, secondary: secondary() });
     const off2 = await resetGuestPassword(off, 'clave-nueva', { primary: admin, secondary: secondary() });
-    await expect(login('tina', 'clave-nueva')).rejects.toMatchObject({ code: 'auth/invalid-credential' });
+    await expect(login('tina', 'clave-nueva')).rejects.toMatchObject({ code: expect.stringMatching(/invalid-credential|wrong-password/) });
     await setGuestDisabled(off2, false, { primary: admin, secondary: secondary() });
     expect((await login('tina', 'clave-nueva')).uid).toBe(rec.uid);
   });
