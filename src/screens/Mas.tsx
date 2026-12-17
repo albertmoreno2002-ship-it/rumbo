@@ -14,7 +14,7 @@ import { HabitForm } from '../ui/HabitForm';
 import { Icon } from '../ui/Icons';
 import { Lemon } from '../ui/Art';
 import { badgeSupported } from '../lib/badge';
-import { permission, requestPermission, type Perm } from '../lib/notify';
+import { INSTALL_HINT, installNeeded, permission, requestPermission, type Perm } from '../lib/notify';
 import { usePending } from '../db/hooks';
 import { backupFileName, downloadJson, exportBackup, importBackup, parseBackup } from '../db/backup';
 import { enableSync, signInWithGoogle, signOutUser, syncNow, useSyncState } from '../sync/sync';
@@ -23,6 +23,8 @@ import s from './mas.module.css';
 
 function Avisos() {
   const [perm, setPerm] = useState<Perm>(permission());
+  const [hint, setHint] = useState('');
+  const install = installNeeded();
   const pending = usePending();
   const label = { granted: 'Activadas', denied: 'Bloqueadas en el navegador', default: 'Sin activar', unsupported: 'No disponibles aquí' }[perm];
   return (
@@ -30,7 +32,10 @@ function Avisos() {
       <h2>Avisos e insignia</h2>
       <Card>
         <p><strong>Notificaciones:</strong> {label}</p>
-        {perm === 'default' && <Button variant="accent" style={{ marginTop: 10 }} onClick={async () => setPerm(await requestPermission())}><Icon name="bell" size={18} /> Activar notificaciones</Button>}
+        {(perm === 'default' || (install && perm !== 'granted')) && (
+          <Button variant="accent" style={{ marginTop: 10 }} onClick={async () => { if (install) setHint(INSTALL_HINT); else setPerm(await requestPermission()); }}><Icon name="bell" size={18} /> Activar notificaciones</Button>
+        )}
+        {hint && <p role="status" style={{ marginTop: 8, fontWeight: 700 }}>{hint}</p>}
         {perm !== 'granted' && <p className="muted" style={{ marginTop: 8, fontSize: '0.85rem' }}>Sin permiso, los recordatorios te aparecen como aviso dentro de la app y en la lista de «Hoy».</p>}
         <p style={{ marginTop: 10 }}><strong>Insignia del icono:</strong> {badgeSupported() ? `activa (${pending} ahora)` : `no disponible en este dispositivo; el contador (${pending}) se ve en la pestaña «Hoy»`}</p>
         <p className="muted" style={{ marginTop: 8, fontSize: '0.8rem' }}>En iPhone, las notificaciones y la insignia solo funcionan con la app instalada en la pantalla de inicio, y los avisos llegan mientras la app está abierta o en memoria.</p>

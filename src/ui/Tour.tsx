@@ -3,8 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLiveQuery } from '../db/hooks';
 import { db } from '../db/db';
-import { setSetting } from '../db/repo';
-import { TOUR_EVENT, TOUR_KEY, TOUR_SCREENS } from '../lib/ayuda';
+import { TOUR_EVENT, TOUR_KEY, TOUR_SCREENS, readTour, writeTour, type TourState } from '../lib/ayuda';
 import { Button } from './kit';
 import { Icon } from './Icons';
 import s from './tour.module.css';
@@ -12,7 +11,9 @@ import s from './tour.module.css';
 /** Recorrido de la primera apertura: 3 pantallas que se pueden saltar. También se abre desde Ayuda. */
 export function TourHost() {
   const loc = useLocation();
-  const flag = useLiveQuery(async () => (await db.settings.get(TOUR_KEY)) ?? null, []);
+  // Marca antigua en IndexedDB: quien ya vio el recorrido con la versión anterior no lo vuelve a ver.
+  const legacy = useLiveQuery(async () => (await db.settings.get(TOUR_KEY)) ?? null, []);
+  const [seen, setSeen] = useState<TourState | null>(() => readTour());
   const [forced, setForced] = useState(false);
   const [step, setStep] = useState(0);
   const first = useRef<HTMLDivElement>(null);
@@ -24,17 +25,22 @@ export function TourHost() {
   }, []);
 
   const quiet = loc.pathname === '/arranque' || loc.pathname === '/cierre';
-  // `flag === undefined`: la base todavía no respondió; `null`: no hay marca, es la primera vez.
-  const open = forced || (flag === null && !quiet);
+  // `legacy === undefined`: la base todavía no respondió. Solo se abre solo la primera vez.
+  const open = forced || (seen === null && legacy === null && !quiet);
 
-  const finish = useCallback(async () => {
+  useEffect(() => {
+    if (legacy && seen === null) { writeTour('visto'); setSeen('visto'); }
+  }, [legacy, seen]);
+
+  const finish = useCallback((how: TourState) => {
     setForced(false);
-    await setSetting(TOUR_KEY, true);
+    writeTour(how);
+    setSeen(how);
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && void finish();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && finish('saltado');
     document.addEventListener('keydown', onKey);
     first.current?.focus();
     return () => document.removeEventListener('keydown', onKey);
@@ -47,7 +53,7 @@ export function TourHost() {
       {open && (
         <motion.div className={s.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className={s.card} ref={first} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-title">
-            <button type="button" className={s.skip} onClick={() => void finish()}>Saltar</button>
+            <button type="button" className={s.skip} onClick={() => finish('saltado')}>Saltar</button>
             <div className={s.ico} aria-hidden="true"><Icon name={cur.icon} size={44} strokeWidth={1.8} /></div>
             <h2 id="tour-title">{cur.title}</h2>
             <p>{cur.text}</p>
@@ -56,7 +62,7 @@ export function TourHost() {
             </div>
             <div className={s.actions}>
               {step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}>Atrás</Button> : <span />}
-              <Button variant="accent" onClick={() => (last ? void finish() : setStep(step + 1))}>
+              <Button variant="accent" onClick={() => (last ? finish('visto') : setStep(step + 1))}>
                 {last ? 'Empezar' : 'Siguiente'} <Icon name="arrow" size={18} strokeWidth={3} />
               </Button>
             </div>
