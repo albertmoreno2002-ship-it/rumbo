@@ -12,7 +12,7 @@ personas a quienes cuesta despertarse. Todo en español y sin culpa: cumplir sum
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 146 tests
+npm test           # 176 tests
 npm run build      # genera dist/ (con service worker)
 npm run preview    # prueba la versión instalable en http://localhost:4173
 ```
@@ -63,6 +63,20 @@ Barra inferior con 5 pestañas: **Hoy · Semana · Mes · Año · Más**.
 | **Más** (`/mas`) | Recuento («¿Por qué no lo hice?») · Recompensas · Historial de puntos · Ajustes · Nube · Copia de seguridad · Ayuda · «Cómo ganas puntos». |
 
 Fuera de la barra: Detalle de meta (`/meta/:id`) · Arranque (`/arranque`) · Cierre (`/cierre`) · Repasos · **Ayuda** (`/ayuda`, «Cómo funciona» en 4 pasos; en la primera apertura sale un recorrido de 3 pantallas que se puede saltar). Los enlaces antiguos (`/?h=…`, `/yo`) redirigen a las pantallas nuevas.
+
+### Ajustes de la ronda 2 (pulido)
+
+- **Periodos**: Mes abre en el mes real del dispositivo (p. ej. «diciembre 2026») y Semana en la semana real. «Este mes» / «Esta semana» solo aparecen si el periodo mostrado es el de hoy; si no, se ve su nombre («Enero 2027», «Semana 2 · 11–17 ene»).
+- **Semana**: arriba, «X de Y metas cumplidas esta semana» (metas semanales + hábitos semanales con objetivo). «Aún no hay metas en este periodo» solo sale si no hay metas ni recordatorios. **Hoy** repite ese resumen con un enlace a Semana.
+- **Hora de 24 horas**: Ajustes, Cierre, Reprogramar y Nuevo recordatorio usan dos selectores (hora y minutos), así se ve «22:00» sea cual sea el idioma del móvil. `<html lang="es">`.
+- **Porcentaje único**: «0 %» con espacio fino sin salto (U+202F), en texto y para lectores de pantalla (`aria-valuetext`).
+- **Recordatorios**: sin textos ocultos duplicados («Hecho», «Reprogramar»); las etiquetas del deslizar viven en CSS.
+- **Repasos**: «Repaso guiado» + solo el periodo («Semana 51 · 14–20 dic»).
+- **Metas sin fecha**: el botón es «Fijar fecha» (no «Reprogramar»). **Eliminar meta** pide confirmación: «Esto no se puede deshacer», con Cancelar y Eliminar.
+- **Recorrido**: solo la primera vez; lo visto o saltado se guarda en `localStorage` (`rumbo:recorrido`). «Ver el recorrido otra vez» en Ayuda lo reabre. Quien ya lo vio con la versión anterior no lo vuelve a ver.
+- **Notificaciones en iPhone sin instalar**: «Activar notificaciones» explica «Para recibir avisos, añade Rumbo a la pantalla de inicio desde Safari.»
+- **Recompensas vacías**: tres ejemplos tocables (café 50, tarde libre 150, libro 300) que crean la recompensa al instante.
+- Ninguno de estos cambios toca el esquema de datos: no hay migración nueva.
 
 ### Recompensas
 
@@ -158,7 +172,7 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 
 ## Verificación
 
-- `npm run build` ✔ · `npm test` ✔ (146 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, recordatorios, canje de recompensas, migración v1→v2 de la base de datos, calendario, ayuda, copia de seguridad, con `fake-indexeddb`).
+- `npm run build` ✔ · `npm test` ✔ (176 tests: periodo por defecto (mes y semana reales), resumen y mensaje vacío de Semana, formato de porcentaje, hora de 24 h, confirmación de borrado, recorrido en localStorage, aviso de iPhone, ejemplos de recompensas, semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, recordatorios, canje de recompensas, migración v1→v2 de la base de datos, calendario, ayuda, copia de seguridad, con `fake-indexeddb`).
 - **Navegador (móvil 375×812)**: recorridas las 5 pestañas y la ayuda; creada una meta anual, mensual (con meta madre) y semanal; marcado un hábito; reprogramado un recordatorio; creada y canjeada una recompensa; sin textos en inglés ni controles sin nombre.
 - **Sin conexión**: probado con `npm run preview`: tras la primera carga se instala el service worker (18 recursos en caché), se apagó el servidor, se recargó y la app arrancó con todos sus datos.
 - APIs revisadas contra la documentación oficial o los tipos instalados de cada librería: Badging (MDN), notificaciones web en iOS (WebKit), Firebase Auth/Firestore (documentación + tipos del SDK, incluido `auth/credential-already-in-use`), `importScripts` de Workbox (tipos de `workbox-build`), despliegue de Vite en GitHub Pages.

@@ -187,8 +187,8 @@ export function MetaDetalle() {
       </Sheet>
 
       <Sheet open={delOpen} onClose={() => setDelOpen(false)} title={confirmCopy.title}>
-        <div role="alertdialog" aria-label={confirmCopy.title} aria-describedby="del-msg">
-          <p id="del-msg" style={{ marginBottom: 12 }}>{confirmCopy.message}</p>
+        <div>
+          <p style={{ marginBottom: 12 }}>{confirmCopy.message}</p>
           <Row style={{ justifyContent: 'flex-end' }}>
             <Button variant="ghost" onClick={() => setDelOpen(false)}>{confirmCopy.cancel}</Button>
             <Button variant="danger" onClick={async () => { await runIfConfirmed(true, async () => { await deleteGoal(goal.id); nav('/anio', { replace: true }); }); }}>{confirmCopy.confirm}</Button>
