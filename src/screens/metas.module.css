@@ -1,0 +1,31 @@
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 18px; }
+.heroText { flex: 1; display: grid; gap: 8px; min-width: 0; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; }
+.sub { font-size: 0.9rem; color: var(--ink-soft); }
+.art { flex: none; color: var(--ink); margin-right: -4px; }
+
+.folder { --tab: var(--pink-soft); }
+.folder[data-h='year'] { --tab: color-mix(in srgb, #ff9cc6 55%, var(--paper-2)); }
+.folder[data-h='month'] { --tab: color-mix(in srgb, #ffd96b 60%, var(--paper-2)); }
+.folder[data-h='week'] { --tab: color-mix(in srgb, #9fdcc0 60%, var(--paper-2)); }
+.folder[data-h='day'] { --tab: color-mix(in srgb, #9fd3da 60%, var(--paper-2)); }
+
+.tabs { display: flex; gap: 4px; padding: 0 10px; margin-bottom: -2px; position: relative; z-index: 1; }
+.tab {
+  flex: 1; font-family: var(--font-display); font-weight: 600; font-size: 1rem;
+  padding: 9px 4px 8px; border: 2px solid var(--line); border-bottom: 2px solid var(--line);
+  border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--paper-3) 80%, var(--paper));
+  color: var(--ink-soft); transform: translateY(4px); transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.25s, color 0.2s;
+}
+.tab[data-h='year'] { background: color-mix(in srgb, #ff9cc6 40%, var(--paper-3)); }
+.tab[data-h='month'] { background: color-mix(in srgb, #ffd96b 40%, var(--paper-3)); }
+.tab[data-h='week'] { background: color-mix(in srgb, #9fdcc0 40%, var(--paper-3)); }
+.tab[data-h='day'] { background: color-mix(in srgb, #9fd3da 40%, var(--paper-3)); }
+.on { background: var(--tab) !important; color: var(--ink); transform: translateY(0) scale(1.03); border-bottom-color: var(--tab); z-index: 2; }
+
+.panel {
+  position: relative; background: var(--tab); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 14px; display: grid; gap: 14px; box-shadow: var(--shadow); transition: background 0.3s;
+}
+.list { display: grid; gap: 12px; }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 20px 12px; color: var(--ink-soft); }

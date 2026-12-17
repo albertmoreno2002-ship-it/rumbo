@@ -1,0 +1,129 @@
+import type { DayKey, Horizon } from './dates';
+
+export interface Base {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  /** Borrado lógico: permite que el borrado se sincronice entre dispositivos. */
+  deleted?: boolean;
+}
+
+export type GoalStatus = 'pending' | 'doing' | 'done' | 'rescheduled';
+
+export const CATEGORIES = ['viajes', 'creatividad', 'negocio', 'dinero', 'hogar', 'salud', 'idiomas'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export interface Subtask {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface Goal extends Base {
+  title: string;
+  why: string;
+  horizon: Horizon;
+  /** 2027 · 2027-03 · 2027-W12 · 2026-12-17 */
+  period: string;
+  parentId: string | null;
+  category: Category;
+  points: number;
+  /** Progreso manual 0-100; solo cuenta si la meta no tiene hijas ni subtareas. */
+  manualProgress: number;
+  status: GoalStatus;
+  subtasks: Subtask[];
+  order: number;
+  rescheduledFrom?: string | null;
+}
+
+export type HabitKind = 'daily' | 'weekly';
+
+export interface Habit extends Base {
+  name: string;
+  kind: HabitKind;
+  points: number;
+  /** Veces por semana (solo semanales). */
+  target: number;
+  icon: string;
+  order: number;
+  archived?: boolean;
+}
+
+export interface HabitLog extends Base {
+  habitId: string;
+  /** DayKey para diarios, WeekKey para semanales. */
+  period: string;
+  count: number;
+  done: boolean;
+}
+
+export type PointKind = 'habit' | 'weekly' | 'goal' | 'reminder';
+
+export interface PointEvent extends Base {
+  day: DayKey;
+  kind: PointKind;
+  refId: string;
+  label: string;
+  points: number;
+}
+
+export const REASONS = ['sin_tiempo', 'cansancio', 'olvido', 'sin_claridad', 'otra_cosa'] as const;
+export type Reason = (typeof REASONS)[number];
+
+export const REASON_LABEL: Record<Reason, string> = {
+  sin_tiempo: 'Sin tiempo',
+  cansancio: 'Cansancio',
+  olvido: 'Se me olvidó',
+  sin_claridad: 'No tenía claro qué hacer',
+  otra_cosa: 'Otra cosa',
+};
+
+export type ReminderStatus = 'open' | 'done' | 'notdone';
+
+export interface ReminderEvent {
+  at: number;
+  action: 'created' | 'rescheduled' | 'done' | 'notdone';
+  from?: number;
+  to?: number;
+  reason?: Reason;
+}
+
+export interface Reminder extends Base {
+  title: string;
+  goalId: string | null;
+  dueAt: number;
+  status: ReminderStatus;
+  points: number;
+  reason?: Reason;
+  reasonNote?: string;
+  closedAt?: number;
+  history: ReminderEvent[];
+}
+
+export interface DayPlan extends Base {
+  /** = DayKey */
+  priorities: string[];
+  /** Una marca por prioridad (misma posición). */
+  prioDone: boolean[];
+  intention: string;
+  mainGoalId: string | null;
+  wake: { water: boolean; light: boolean; clothes: boolean; step: boolean };
+  startedAt?: number;
+  closedAt?: number;
+}
+
+export interface Review extends Base {
+  kind: 'week' | 'month';
+  period: string;
+  done: string;
+  notDone: string;
+  why: string;
+  adjust: string;
+}
+
+export interface Setting {
+  key: string;
+  value: unknown;
+  updatedAt: number;
+  deleted?: boolean;
+}

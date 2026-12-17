@@ -1,0 +1,125 @@
+import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import s from './kit.module.css';
+import { Icon } from './Icons';
+import { CATEGORY_META } from '../lib/categories';
+import type { Category } from '../lib/types';
+
+const cx = (...a: Array<string | false | undefined | null>) => a.filter(Boolean).join(' ');
+
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'pink' | 'forest' | 'ghost' | 'danger' | 'plain';
+  size?: 'small' | 'big';
+  block?: boolean;
+};
+export function Button({ variant = 'plain', size, block, className, type = 'button', ...rest }: BtnProps) {
+  return (
+    <button
+      type={type}
+      className={cx(s.btn, variant !== 'plain' && s[variant], size && s[size], block && s.block, className)}
+      {...rest}
+    />
+  );
+}
+
+export function Chip({ children, color, on, onClick, title }: { children: ReactNode; color?: string; on?: boolean; onClick?: () => void; title?: string }) {
+  const style = color ? ({ '--c': color } as CSSProperties) : undefined;
+  if (onClick) {
+    return (
+      <button type="button" className={cx(s.chip, s.chipBtn, on && s.chipOn)} style={style} onClick={onClick} aria-pressed={on} title={title}>
+        {children}
+      </button>
+    );
+  }
+  return <span className={s.chip} style={style} title={title}>{children}</span>;
+}
+
+export const CategoryChip = ({ category }: { category: Category }) => (
+  <Chip color={CATEGORY_META[category].color}>{CATEGORY_META[category].label}</Chip>
+);
+
+export function Card({ children, tight, className, style, ...rest }: { children: ReactNode; tight?: boolean; className?: string; style?: CSSProperties } & React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx(s.card, tight && s.cardTight, className)} style={style} {...rest}>{children}</div>;
+}
+
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  const v = Math.max(0, Math.min(100, value));
+  return (
+    <div className={s.track} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progreso'}>
+      <motion.div
+        className={cx(s.fill, v >= 100 && s.fillDone, v === 0 && s.fillZero)}
+        initial={false}
+        animate={{ width: `${v}%` }}
+        transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+      />
+    </div>
+  );
+}
+
+export function Field({ label, children, error }: { label: string; children: (id: string) => ReactNode; error?: string }) {
+  const id = useId();
+  return (
+    <div className={s.field}>
+      <label className={s.label} htmlFor={id}>{label}</label>
+      {children(id)}
+      {error && <div className={s.error} role="alert">{error}</div>}
+    </div>
+  );
+}
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input className={s.input} {...p} />;
+export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={s.textarea} {...p} />;
+export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select className={s.select} {...p} />;
+export const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <div className={s.row} style={style}>{children}</div>;
+export const ErrorText = ({ children }: { children?: ReactNode }) => (children ? <div className={s.error} role="alert">{children}</div> : null);
+
+export function IconButton({ icon, label, onClick, ...rest }: { icon: string; label: string; onClick?: () => void } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" className={s.iconBtn} aria-label={label} title={label} onClick={onClick} {...rest}>
+      <Icon name={icon} size={20} />
+    </button>
+  );
+}
+
+/** Hoja inferior accesible: Esc y fondo cierran, bloquea el scroll del fondo. */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+  const titleId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div className={s.backdrop} key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <div className={s.sheetWrap} key="sw">
+            <motion.div
+              className={s.sheet}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+            >
+              <div className={s.grab} />
+              <div className={s.sheetHead}>
+                <h2 id={titleId}>{title}</h2>
+                <IconButton icon="x" label="Cerrar" onClick={onClose} />
+              </div>
+              {children}
+            </motion.div>
+          </div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}

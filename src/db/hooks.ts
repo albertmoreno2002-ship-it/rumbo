@@ -1,0 +1,69 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from './db';
+import { buildTree } from '../lib/progress';
+import { toDayKey, type DayKey } from '../lib/dates';
+import { pendingCount } from '../lib/reminders';
+import type { DayPlan, Goal, Habit, HabitLog, PointEvent, Reminder, Review } from '../lib/types';
+
+const EMPTY: never[] = [];
+
+export function useGoals(): Goal[] {
+  const rows = useLiveQuery(() => db.goals.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((g) => !g.deleted), [rows]);
+}
+export function useGoalTree() {
+  const goals = useGoals();
+  return useMemo(() => ({ goals, tree: buildTree(goals), byId: new Map(goals.map((g) => [g.id, g])) }), [goals]);
+}
+export function useHabits(): Habit[] {
+  const rows = useLiveQuery(() => db.habits.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((h) => !h.deleted && !h.archived).sort((a, b) => a.order - b.order), [rows]);
+}
+export function useHabitLogs(): HabitLog[] {
+  const rows = useLiveQuery(() => db.habitLogs.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((l) => !l.deleted), [rows]);
+}
+export function usePointEvents(): PointEvent[] {
+  const rows = useLiveQuery(() => db.pointEvents.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((e) => !e.deleted), [rows]);
+}
+export function useReminders(): Reminder[] {
+  const rows = useLiveQuery(() => db.reminders.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((r) => !r.deleted), [rows]);
+}
+export function useReviews(): Review[] {
+  const rows = useLiveQuery(() => db.reviews.toArray(), []);
+  return useMemo(() => (rows ?? EMPTY).filter((r) => !r.deleted), [rows]);
+}
+export function useDayPlan(day: DayKey): DayPlan | undefined {
+  return useLiveQuery(() => db.dayPlans.get(day), [day]);
+}
+
+export function useSetting<T>(key: string, fallback: T): T {
+  const row = useLiveQuery(() => db.settings.get(key), [key]);
+  return row && !row.deleted ? (row.value as T) : fallback;
+}
+
+/** Reloj que se actualiza cada `ms` (por defecto 20 s). */
+export function useNow(ms = 20_000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    const vis = () => document.visibilityState === 'visible' && setNow(Date.now());
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, [ms]);
+  return now;
+}
+
+export const useToday = (): DayKey => toDayKey(new Date(useNow()));
+
+export function usePending() {
+  const reminders = useReminders();
+  const now = useNow();
+  return useMemo(() => pendingCount(reminders, now), [reminders, now]);
+}

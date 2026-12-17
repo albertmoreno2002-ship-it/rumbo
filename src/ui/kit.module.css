@@ -1,0 +1,78 @@
+/* ── Botones ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em;
+  padding: 10px 18px; min-height: 44px;
+  border: 2px solid var(--line); border-radius: 999px;
+  background: var(--paper-2); color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+  text-decoration: none; user-select: none;
+}
+.btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.pink { background: var(--pink); color: var(--pink-ink); }
+.forest { background: var(--forest); color: var(--paper-2); }
+[data-theme='dark'] .forest { color: #0f1a14; }
+.ghost { background: transparent; box-shadow: none; }
+.danger { background: transparent; color: var(--pink); border-color: var(--pink); box-shadow: none; }
+.big { font-size: 1.5rem; min-height: 64px; padding: 14px 32px; box-shadow: var(--shadow); }
+.small { min-height: 36px; padding: 5px 12px; font-size: 0.9rem; }
+.block { width: 100%; }
+
+/* ── Chips ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.78rem;
+  padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--c, var(--paper-3)) 55%, var(--paper-2));
+  color: var(--ink); white-space: nowrap;
+}
+.chipBtn { cursor: pointer; min-height: 36px; padding: 4px 14px; font-size: 0.9rem; }
+.chipOn { background: var(--forest); color: var(--paper-2); }
+[data-theme='dark'] .chipOn { color: #0f1a14; }
+
+/* ── Fichas ── */
+.card {
+  position: relative;
+  background: var(--paper-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+.cardTight { padding: 10px 12px; }
+
+/* ── Barra de progreso ── */
+.track { height: 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper-3); overflow: hidden; }
+.fill { height: 100%; background: var(--pink); border-right: 2px solid var(--line); border-radius: 0 999px 999px 0; }
+.fillDone { background: var(--forest-2); }
+.fillZero { border-right: 0; }
+
+/* ── Formularios ── */
+.field { display: grid; gap: 4px; margin-bottom: 12px; }
+.label { font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.input, .textarea, .select {
+  width: 100%; padding: 10px 12px; min-height: 44px;
+  background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 1rem;
+}
+.textarea { resize: vertical; min-height: 76px; }
+.error { color: var(--pink); font-weight: 700; font-size: 0.9rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* ── Hoja inferior ── */
+.backdrop { position: fixed; inset: 0; background: rgba(15, 26, 20, 0.5); z-index: 80; backdrop-filter: blur(2px); }
+.sheetWrap { position: fixed; inset: 0; z-index: 81; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.sheet {
+  pointer-events: auto; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
+  background: var(--paper); border: 2px solid var(--line); border-bottom: 0;
+  border-radius: 26px 26px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.08);
+}
+.grab { width: 48px; height: 5px; border-radius: 3px; background: var(--ink-soft); opacity: 0.5; margin: 0 auto 12px; }
+.sheetHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.iconBtn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border: 2px solid var(--line); border-radius: 50%; background: var(--paper-2); color: var(--ink);
+}
