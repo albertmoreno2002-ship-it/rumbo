@@ -1,9 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada persona solo lee y escribe lo suyo.
+    // Cada persona (administrador o invitado) solo lee y escribe lo suyo. Nada se mezcla entre cuentas:
+    // ni el administrador ve los datos de un invitado, ni al revés.
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Candado del primer administrador: el documento se puede LEER sin sesión (para saber si ya hay uno)
+    // y se puede CREAR una sola vez, solo por la propia cuenta; nunca se modifica ni se borra desde la app.
+    match /config/admin {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
     }
   }
 }

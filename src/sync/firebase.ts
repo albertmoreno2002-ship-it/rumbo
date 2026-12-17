@@ -12,21 +12,56 @@ export const firebaseConfig = {
 
 export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 
-let cached: Promise<{
+/** Solo para pruebas con el emulador de Firebase (VITE_FIREBASE_EMULATOR=1): nunca toca la nube real. */
+export const useEmulator = env.VITE_FIREBASE_EMULATOR === '1';
+const EMU_HOST = (env.VITE_FIREBASE_EMULATOR_HOST as string | undefined) ?? '127.0.0.1';
+
+export interface FirebaseServices {
   auth: import('firebase/auth').Auth;
   fs: import('firebase/firestore').Firestore;
-}> | null = null;
+}
+
+let cached: Promise<FirebaseServices & { app: import('firebase/app').FirebaseApp }> | null = null;
 
 export function loadFirebase() {
   if (!firebaseConfigured) return Promise.reject(new Error('Firebase no está configurado (faltan las variables VITE_FIREBASE_*).'));
   cached ??= (async () => {
-    const [{ initializeApp }, { getAuth }, { getFirestore }] = await Promise.all([
+    const [{ initializeApp }, { getAuth, connectAuthEmulator }, { getFirestore, connectFirestoreEmulator }] = await Promise.all([
       import('firebase/app'),
       import('firebase/auth'),
       import('firebase/firestore'),
     ]);
     const app = initializeApp(firebaseConfig);
-    return { auth: getAuth(app), fs: getFirestore(app) };
+    const auth = getAuth(app);
+    const fs = getFirestore(app);
+    if (useEmulator) {
+      connectAuthEmulator(auth, `http://${EMU_HOST}:9099`, { disableWarnings: true });
+      connectFirestoreEmulator(fs, EMU_HOST, 8080);
+    }
+    return { app, auth, fs };
   })();
   return cached;
+}
+
+/**
+ * Segunda instancia de Firebase (con otro nombre y sin guardar la sesión): sirve para crear o gestionar cuentas
+ * de invitados SIN cerrar la sesión del administrador, que vive en la instancia principal.
+ */
+export async function loadSecondary(): Promise<FirebaseServices> {
+  const [{ initializeApp, getApps, getApp }, { initializeAuth, inMemoryPersistence, connectAuthEmulator }, { getFirestore, connectFirestoreEmulator }] = await Promise.all([
+    import('firebase/app'),
+    import('firebase/auth'),
+    import('firebase/firestore'),
+  ]);
+  const NAME = 'rumbo-invitados';
+  const existing = getApps().some((a) => a.name === NAME);
+  const app = existing ? getApp(NAME) : initializeApp(firebaseConfig, NAME);
+  // En memoria: al cerrar la pestaña no queda ninguna sesión de invitado guardada en el navegador del administrador.
+  const auth = existing ? (await import('firebase/auth')).getAuth(app) : initializeAuth(app, { persistence: inMemoryPersistence });
+  const fs = getFirestore(app);
+  if (useEmulator && !existing) {
+    connectAuthEmulator(auth, `http://${EMU_HOST}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(fs, EMU_HOST, 8080);
+  }
+  return { auth, fs };
 }

@@ -38,6 +38,8 @@ export interface Goal extends Base {
   /** Importancia. Si falta, hereda la de la meta madre; sin madre, «media». */
   priority?: Priority;
   rescheduledFrom?: string | null;
+  /** «¿Cómo sé que lo logré?»: criterio medible, opcional. */
+  measure?: string;
 }
 
 export type HabitKind = 'daily' | 'weekly';
@@ -124,11 +126,18 @@ export interface Reminder extends Base {
   history: ReminderEvent[];
 }
 
+/** Qué es cada prioridad: una meta enlazada, una lista de pendientes o una nota corta. */
+export type PrioKind = 'goal' | 'list' | 'note';
+
 export interface DayPlan extends Base {
   /** = DayKey */
   priorities: string[];
   /** Una marca por prioridad (misma posición). */
   prioDone: boolean[];
+  /** Tipo de cada prioridad (misma posición). Si falta, todas son notas: así siguen valiendo los planes antiguos. */
+  prioKinds?: PrioKind[];
+  /** Meta enlazada (goalId) o lista (checklistId) de cada prioridad; null en las notas. */
+  prioRefs?: Array<string | null>;
   intention: string;
   mainGoalId: string | null;
   wake: { water: boolean; light: boolean; clothes: boolean; step: boolean };
@@ -150,4 +159,19 @@ export interface Setting {
   value: unknown;
   updatedAt: number;
   deleted?: boolean;
+}
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/** Lista de pendientes de un día, colgada de una prioridad. No da ni quita puntos. */
+export interface Checklist extends Base {
+  /** DayKey del día al que pertenece. */
+  day: string;
+  title: string;
+  /** El orden del array es el orden en pantalla. */
+  items: ChecklistItem[];
 }

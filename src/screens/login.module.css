@@ -1,0 +1,8 @@
+.wrap { min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px; }
+.box { width: min(420px, 100%); display: grid; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { font-size: 2.4rem; line-height: 1; }
+.lead { color: var(--ink-soft); }
+.switch { background: none; border: 0; font-family: var(--font-display); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 8px 2px; color: var(--ink); justify-self: start; }
+.note { font-size: 0.85rem; color: var(--ink-soft); }
+.ok { color: var(--forest-2); font-weight: 700; }

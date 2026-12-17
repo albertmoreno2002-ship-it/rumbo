@@ -1,26 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useDayPlan, useGoalTree, useHabitLogs, useHabits, usePointEvents, useReminders, useNow, useToday } from '../db/hooks';
-import { saveDayPlan } from '../db/repo';
-import { DEFAULT_CLOSE_TIME, PRIORITY_COUNT, normalizePriorities, suggestPriorities, tomorrowOf } from '../lib/plan';
+import { useChecklists, useDayPlan, useGoalTree, useHabitLogs, useHabits, usePointEvents, useReminders, useNow, useToday } from '../db/hooks';
+import { passPendingToTomorrow, saveDayPlan } from '../db/repo';
+import { DEFAULT_CLOSE_TIME, suggestPriorities, tomorrowOf } from '../lib/plan';
+import { getSlots, listProgress, pendingItems } from '../lib/slots';
 import { classify } from '../lib/reminders';
 import { dayKeyOfTime, longDayLabel, periodKeyFor } from '../lib/dates';
 import { derivedStatus } from '../lib/progress';
 import { hhmm } from '../lib/format';
 import { Button, Card, Field, Input, Row, Select, TimeSelect24 } from '../ui/kit';
-import { PriorityFields } from '../ui/PriorityFields';
+import { PriorityList, PrioritySection } from '../ui/Priorities';
 import { useSetting } from '../db/hooks';
 import { setSetting } from '../db/repo';
-import { PriorityList, useMainGoal } from '../ui/Focus';
+import { useMainGoal } from '../ui/Focus';
 import { useResolver } from '../ui/Resolver';
 import { useCelebrate } from '../ui/Celebrate';
 import { Moon } from '../ui/Art';
 import { Icon } from '../ui/Icons';
 import s from './cierre.module.css';
 
-const STEPS = ['Hoy', 'Mañana', 'Intención'];
+type StepId = 'hoy' | 'pasar' | 'manana' | 'intencion';
+const STEP_LABEL: Record<StepId, string> = { hoy: 'Hoy', pasar: '¿Los paso a mañana?', manana: 'Mañana', intencion: 'Intención' };
 
-/** Cierre de la noche: tres pasos cortos (menos de 3 minutos). */
+/** Cierre de la noche: pasos cortos (menos de 3 minutos). Si quedan pendientes sin marcar en alguna lista, hay un paso más. */
 export function Cierre() {
   const today = useToday();
   const tomorrow = tomorrowOf(today);
@@ -37,24 +39,39 @@ export function Cierre() {
   const mainNow = useMainGoal(planToday, today);
   const closeTime = useSetting('closeTime', DEFAULT_CLOSE_TIME);
 
+  const listsToday = useChecklists(today);
   const [step, setStep] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [prios, setPrios] = useState<string[]>(['', '', '']);
   const [intention, setIntention] = useState('');
   const [mainId, setMainId] = useState('');
   const [loaded, setLoaded] = useState(false);
+  /** null = aún sin decidir; número = cuántos pendientes se pasaron (0 = dijo que No). */
+  const [passed, setPassed] = useState<number | null>(null);
+  const [passedAny, setPassedAny] = useState(false);
 
   // Carga una sola vez lo que ya hubiera para mañana.
   useEffect(() => {
     if (loaded || planTomorrow === undefined && planToday === undefined) return;
-    const p = planTomorrow;
-    if (p) {
-      setPrios([...p.priorities, '', '', ''].slice(0, PRIORITY_COUNT));
-      setIntention(p.intention);
-      setMainId(p.mainGoalId ?? '');
+    if (planTomorrow) {
+      setIntention(planTomorrow.intention);
+      setMainId(planTomorrow.mainGoalId ?? '');
     }
     setLoaded(true);
   }, [planTomorrow, planToday, loaded]);
+
+  // Listas de hoy con pendientes sin marcar (solo las que son prioridad de hoy y siguen vivas).
+  const pendingLists = useMemo(
+    () => getSlots(planToday).filter((sl) => sl.kind === 'list').map((sl) => listsToday.find((c) => c.id === sl.ref)).filter((c): c is NonNullable<typeof c> => !!c && pendingItems(c.items).length > 0),
+    [planToday, listsToday],
+  );
+  // El paso se queda en la lista aunque, tras pasar los pendientes, ya no cambie nada: así no se mueven los pasos al pulsar «Sí».
+  const hasPass = pendingLists.length > 0 || passedAny;
+  const steps: StepId[] = hasPass ? ['hoy', 'pasar', 'manana', 'intencion'] : ['hoy', 'manana', 'intencion'];
+  const cur = steps[step];
+  const next = () => setStep((n) => Math.min(n + 1, steps.length - 1));
+  const back = () => setStep((n) => Math.max(n - 1, 0));
+  const tomorrowSlots = getSlots(planTomorrow);
+  const listsTomorrow = useChecklists(tomorrow);
 
   const pointsToday = events.filter((e) => e.day === today).reduce((a, e) => a + e.points, 0);
   const habitsDone = habits.filter((h) => logs.some((l) => l.id === `${h.id}:${today}` && l.done)).length;
@@ -68,15 +85,15 @@ export function Cierre() {
   const years = goals.filter((g) => g.horizon === 'year');
 
   async function finish() {
-    const list = normalizePriorities(prios);
-    await saveDayPlan(tomorrow, { priorities: list, prioDone: list.map(() => false), intention: intention.trim(), mainGoalId: mainId || null });
+    // Las prioridades de mañana ya se guardan al agregarlas; aquí solo van la intención y la meta principal.
+    await saveDayPlan(tomorrow, { intention: intention.trim(), mainGoalId: mainId || null });
     await saveDayPlan(today, { closedAt: Date.now() });
     celebrate({ label: 'Buenas noches' });
     setFinished(true);
   }
 
   if (finished) {
-    const list = normalizePriorities(prios);
+    const list = tomorrowSlots.map((sl) => (sl.kind === 'list' ? (listsTomorrow.find((c) => c.id === sl.ref)?.title ?? sl.text) : sl.text));
     return (
       <div className={s.end}>
         <Moon size={160} />
@@ -84,7 +101,7 @@ export function Cierre() {
         {list.length > 0 ? (
           <>
             <p className="muted">Mañana empiezas con:</p>
-            <ol className={s.endList}>{list.map((p) => <li key={p}>{p}</li>)}</ol>
+            <ol className={s.endList}>{list.map((p, i) => <li key={`${p}-${i}`}>{p}</li>)}</ol>
           </>
         ) : (
           <p className="muted">Mañana empieza en blanco: elegirás tus prioridades por la mañana.</p>
@@ -107,14 +124,14 @@ export function Cierre() {
       </header>
 
       <ol className={s.steps} aria-label="Pasos">
-        {STEPS.map((t, i) => (
-          <li key={t} className={`${s.step} ${i === step ? s.cur : ''} ${i < step ? s.past : ''}`} aria-current={i === step ? 'step' : undefined}>
-            <span>{i < step ? <Icon name="check" size={14} strokeWidth={3.5} /> : i + 1}</span> {t}
+        {steps.map((id, i) => (
+          <li key={id} className={`${s.step} ${i === step ? s.cur : ''} ${i < step ? s.past : ''}`} aria-current={i === step ? 'step' : undefined}>
+            <span>{i < step ? <Icon name="check" size={14} strokeWidth={3.5} /> : i + 1}</span> {STEP_LABEL[id]}
           </li>
         ))}
       </ol>
 
-      {step === 0 && (
+      {cur === 'hoy' && (
         <>
           <Card className={s.stats}>
             <div><strong>{pointsToday}</strong><span>puntos hoy</span></div>
@@ -124,7 +141,7 @@ export function Cierre() {
           {(planToday?.priorities.length ?? 0) > 0 && (
             <section className={s.sec}>
               <h2>Tus prioridades de hoy</h2>
-              <PriorityList plan={planToday} day={today} />
+              <PriorityList day={today} />
             </section>
           )}
           {stillOpenToday.length > 0 ? (
@@ -135,11 +152,36 @@ export function Cierre() {
           ) : (
             <p className={s.ok}><Icon name="check" size={18} strokeWidth={3} /> Todo cerrado por hoy.</p>
           )}
-          <Button variant="forest" size="big" block onClick={() => setStep(1)}>Siguiente <Icon name="arrow" size={22} strokeWidth={3} /></Button>
+          <Button variant="forest" size="big" block onClick={next}>Siguiente <Icon name="arrow" size={22} strokeWidth={3} /></Button>
         </>
       )}
 
-      {step === 1 && (
+      {cur === 'pasar' && (
+        <>
+          <section className={s.sec}>
+            <h2>¿Los paso a mañana?</h2>
+            <p className="muted">Te quedaron pendientes sin marcar. Las listas no pasan solas al día siguiente: tú decides.</p>
+            {pendingLists.map((c) => (
+              <Card key={c.id} tight>
+                <p><strong>{c.title}</strong> · {listProgress(c.items).label}</p>
+                <ul className={s.pendList}>{pendingItems(c.items).map((i) => <li key={i.id}>{i.text}</li>)}</ul>
+              </Card>
+            ))}
+            {passed !== null && (
+              <p className={s.ok}><Icon name="check" size={18} strokeWidth={3} /> {passed > 0 ? `Listo: ${passed === 1 ? 'se pasó 1 pendiente' : `se pasaron ${passed} pendientes`} a mañana.` : 'Listo: los pendientes se quedan en el día de hoy.'}</p>
+            )}
+          </section>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Button variant="ghost" onClick={back}>Atrás</Button>
+            <Row>
+              <Button variant="ghost" onClick={() => { setPassed((p) => p ?? 0); next(); }}>No</Button>
+              <Button variant="forest" onClick={async () => { const n = await passPendingToTomorrow(today, tomorrow); setPassed((p) => (p ?? 0) + n); setPassedAny(true); next(); }}>Sí, pasarlos</Button>
+            </Row>
+          </Row>
+        </>
+      )}
+
+      {cur === 'manana' && (
         <>
           <section className={s.sec}>
             <h2>Lo que viene mañana</h2>
@@ -153,20 +195,20 @@ export function Cierre() {
           <section className={s.sec}>
             <h2>Prioridades para mañana</h2>
             <Card className={s.inputs}>
-              <PriorityFields values={prios} onChange={setPrios} suggestions={suggestions} />
+              <PrioritySection day={tomorrow} suggestions={suggestions} />
             </Card>
           </section>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Button variant="ghost" onClick={() => setStep(0)}>Atrás</Button>
+            <Button variant="ghost" onClick={back}>Atrás</Button>
             <Row>
-              <Button variant="ghost" onClick={() => setStep(2)}>Saltar este paso</Button>
-              <Button variant="forest" onClick={() => setStep(2)} disabled={!prios.some((p) => p.trim())}>Siguiente <Icon name="arrow" size={18} strokeWidth={3} /></Button>
+              <Button variant="ghost" onClick={next}>Saltar este paso</Button>
+              <Button variant="forest" onClick={next} disabled={tomorrowSlots.length === 0}>Siguiente <Icon name="arrow" size={18} strokeWidth={3} /></Button>
             </Row>
           </Row>
         </>
       )}
 
-      {step === 2 && (
+      {cur === 'intencion' && (
         <>
           <Field label="Meta principal de mañana">
             {(id) => (
@@ -183,7 +225,7 @@ export function Cierre() {
             {(id) => <Input id={id} value={intention} onChange={(e) => setIntention(e.target.value)} maxLength={120} placeholder="Ej.: Empiezo aunque no tenga ganas." autoFocus />}
           </Field>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Button variant="ghost" onClick={() => setStep(1)}>Atrás</Button>
+            <Button variant="ghost" onClick={back}>Atrás</Button>
             <Button variant="accent" size="big" onClick={() => void finish()}><Icon name="moon" size={22} /> Cerrar el día</Button>
           </Row>
         </>

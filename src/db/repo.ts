@@ -10,9 +10,10 @@ import {
   completeReminder, createReminder, markNotDone, rescheduleReminder, type Result,
 } from '../lib/reminders';
 import type {
-  Category, DayPlan, Goal, Redemption, Reward, GoalStatus, Priority, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
+  Category, Checklist, ChecklistItem, DayPlan, Goal, Redemption, Reward, GoalStatus, Priority, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
 } from '../lib/types';
 import type { Horizon } from '../lib/dates';
+import { DEFAULT_LIST_TITLE, MAX_SLOTS, cleanText, getSlots, mergePending, pendingItems, slotsPatch } from '../lib/slots';
 
 export const newId = () => crypto.randomUUID();
 const now = () => Date.now();
@@ -28,6 +29,7 @@ export interface GoalInput {
   category?: Category;
   points?: number;
   priority?: Priority;
+  measure?: string;
 }
 
 export async function createGoal(input: GoalInput): Promise<Goal> {
@@ -46,6 +48,7 @@ export async function createGoal(input: GoalInput): Promise<Goal> {
     subtasks: [],
     order: t,
     ...(input.priority ? { priority: input.priority } : {}),
+    ...(input.measure?.trim() ? { measure: input.measure.trim() } : {}),
     createdAt: t,
     updatedAt: t,
   };
@@ -367,4 +370,136 @@ export async function redeemReward(rewardId: string, day: DayKey = toDayKey()): 
 export async function undoRedemption(id: string): Promise<void> {
   await db.redemptions.update(id, { deleted: true, updatedAt: now() });
   notifyLocalChange();
+}
+
+// ───────────────────────── Prioridades del día y listas de pendientes ─────────────────────────
+// Las listas NO tocan los puntos: aquí no se llama a ningún evento de puntos.
+
+const PLAN_TABLES = () => [db.dayPlans, db.checklists] as const;
+
+/** Añade una prioridad (meta enlazada o nota). Devuelve false si ya hay 3. */
+export async function addPrioritySlot(day: DayKey, slot: { kind: 'goal' | 'note'; text: string; ref?: string | null }): Promise<boolean> {
+  const text = cleanText(slot.text);
+  if (!text) return false;
+  const ok = await db.transaction('rw', db.dayPlans, async () => {
+    const cur = (await db.dayPlans.get(day)) ?? emptyPlan(day);
+    const slots = getSlots(cur);
+    if (slots.length >= MAX_SLOTS) return false;
+    slots.push({ kind: slot.kind, text, ref: slot.kind === 'goal' ? slot.ref ?? null : null, done: false });
+    await db.dayPlans.put({ ...cur, ...slotsPatch(slots), id: day, updatedAt: now() });
+    return true;
+  });
+  if (ok) notifyLocalChange();
+  return ok;
+}
+
+/** Crea una lista vacía como prioridad nueva. Devuelve su id (o null si ya hay 3 prioridades). */
+export async function addListSlot(day: DayKey, title = ''): Promise<string | null> {
+  const id = newId();
+  const ok = await db.transaction('rw', PLAN_TABLES(), async () => {
+    const cur = (await db.dayPlans.get(day)) ?? emptyPlan(day);
+    const slots = getSlots(cur);
+    if (slots.length >= MAX_SLOTS) return false;
+    const t = now();
+    const name = cleanText(title) || DEFAULT_LIST_TITLE;
+    await db.checklists.put({ id, day, title: name, items: [], createdAt: t, updatedAt: t });
+    slots.push({ kind: 'list', text: name, ref: id, done: false });
+    await db.dayPlans.put({ ...cur, ...slotsPatch(slots), id: day, updatedAt: t });
+    return true;
+  });
+  if (!ok) return null;
+  notifyLocalChange();
+  return id;
+}
+
+/** Quita una prioridad. Si era una lista, la lista se borra (borrado lógico, para que también se sincronice). */
+export async function removePrioritySlot(day: DayKey, index: number): Promise<void> {
+  await db.transaction('rw', PLAN_TABLES(), async () => {
+    const cur = await db.dayPlans.get(day);
+    if (!cur) return;
+    const slots = getSlots(cur);
+    const gone = slots[index];
+    if (!gone) return;
+    if (gone.kind === 'list' && gone.ref) await db.checklists.update(gone.ref, { deleted: true, updatedAt: now() });
+    slots.splice(index, 1);
+    await db.dayPlans.put({ ...cur, ...slotsPatch(slots), id: day, updatedAt: now() });
+  });
+  notifyLocalChange();
+}
+
+/** Marca o desmarca una prioridad que no es lista. Devuelve el nuevo estado. */
+export async function togglePrioritySlot(day: DayKey, index: number): Promise<boolean> {
+  let state = false;
+  await db.transaction('rw', db.dayPlans, async () => {
+    const cur = await db.dayPlans.get(day);
+    if (!cur) return;
+    const slots = getSlots(cur);
+    if (!slots[index]) return;
+    slots[index] = { ...slots[index], done: !slots[index].done };
+    state = slots[index].done;
+    await db.dayPlans.put({ ...cur, ...slotsPatch(slots), id: day, updatedAt: now() });
+  });
+  notifyLocalChange();
+  return state;
+}
+
+/** Cambia una lista (pendientes y/o nombre). `fn` recibe los pendientes y devuelve los nuevos. */
+export async function updateChecklist(id: string, fn: (items: ChecklistItem[]) => ChecklistItem[], title?: string): Promise<void> {
+  await db.transaction('rw', PLAN_TABLES(), async () => {
+    const cur = await db.checklists.get(id);
+    if (!cur || cur.deleted) return;
+    const name = title === undefined ? cur.title : cleanText(title) || DEFAULT_LIST_TITLE;
+    await db.checklists.put({ ...cur, title: name, items: fn(cur.items), updatedAt: now() });
+    if (name !== cur.title) {
+      // El plan guarda también el nombre (lo leen las ideas de prioridades).
+      const plan = await db.dayPlans.get(cur.day);
+      if (plan) {
+        const slots = getSlots(plan).map((s) => (s.kind === 'list' && s.ref === id ? { ...s, text: name } : s));
+        await db.dayPlans.put({ ...plan, ...slotsPatch(slots), updatedAt: now() });
+      }
+    }
+  });
+  notifyLocalChange();
+}
+
+/**
+ * Cierre: copia los pendientes sin marcar de las listas de `day` a las de `nextDay`.
+ * Cada lista va a la de mañana con el mismo nombre; si no existe se crea (si hay hueco entre las 3 prioridades;
+ * si no, se añade a la primera lista de mañana). Los pendientes que ya estén no se repiten. Nada se borra de hoy.
+ */
+export async function passPendingToTomorrow(day: DayKey, nextDay: DayKey): Promise<number> {
+  let moved = 0;
+  await db.transaction('rw', PLAN_TABLES(), async () => {
+    const todayPlan = await db.dayPlans.get(day);
+    if (!todayPlan) return;
+    const sources: Checklist[] = [];
+    for (const s of getSlots(todayPlan)) {
+      if (s.kind !== 'list' || !s.ref) continue;
+      const c = await db.checklists.get(s.ref);
+      if (c && !c.deleted && pendingItems(c.items).length) sources.push(c);
+    }
+    if (!sources.length) return;
+    let plan = (await db.dayPlans.get(nextDay)) ?? emptyPlan(nextDay);
+    for (const src of sources) {
+      const slots = getSlots(plan);
+      const lists: Checklist[] = [];
+      for (const s of slots) if (s.kind === 'list' && s.ref) { const c = await db.checklists.get(s.ref); if (c && !c.deleted) lists.push(c); }
+      let target = lists.find((c) => c.title.toLowerCase() === src.title.toLowerCase());
+      const t = now();
+      if (!target && slots.length < MAX_SLOTS) {
+        target = { id: newId(), day: nextDay, title: src.title, items: [], createdAt: t, updatedAt: t };
+        slots.push({ kind: 'list', text: target.title, ref: target.id, done: false });
+        plan = { ...plan, ...slotsPatch(slots), id: nextDay, updatedAt: t };
+      }
+      target ??= lists[0];
+      if (!target) continue; // mañana ya tiene 3 prioridades y ninguna es una lista: no hay dónde ponerlos
+      const before = target.items.length;
+      const items = mergePending(target.items, pendingItems(src.items), newId);
+      moved += items.length - before;
+      await db.checklists.put({ ...target, items, updatedAt: t });
+    }
+    await db.dayPlans.put({ ...plan, id: nextDay, updatedAt: now() });
+  });
+  if (moved) notifyLocalChange();
+  return moved;
 }

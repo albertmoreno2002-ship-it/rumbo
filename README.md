@@ -189,11 +189,43 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 - **Diálogos y formularios**: las hojas (y el recorrido) se desmontan al instante al cerrar o guardar; los formularios se vacían al cerrarse, para que no reaparezca texto viejo.
 - Probado solo en el perfil de pruebas del servidor local (no se tocaron datos reales ni se probó Google ni la importación).
 
+## Ronda 4: listas, cuentas, tablero con imagen y repaso anual
+
+### Listas de pendientes en las prioridades del día
+Cada una de las 3 prioridades de Hoy puede ser una **Meta**, una **Lista de pendientes** (añadir, marcar, editar, borrar, subir/bajar; contador «2 de 5 listos») o una **Nota corta**. «Agregar» pregunta el tipo; la lista se abre con el campo listo y **Enter** añade el siguiente pendiente. Las listas son del día: lo que no marcas no pasa solo. El **Cierre** tiene el paso «¿Los paso a mañana?» (Sí copia los pendientes sin marcar a la lista de mañana; No los deja). Las listas **no dan ni quitan puntos**. Se guardan en la base local (tabla `checklists`, Dexie **versión 3**, aditiva), se sincronizan con Firestore y van en la copia de seguridad (las copias antiguas siguen importándose). Las prioridades que ya existían siguen funcionando (se leen como notas).
+
+### Cuentas: administrador e invitados
+- Inicio de sesión con **usuario y contraseña** (Firebase Auth correo/contraseña). El usuario se convierte por dentro en `usuario@rumbo.local`; no hay verificación de correo.
+- **Administrador**: quien tenía la sesión anónima la convierte en cuenta de administrador con `linkWithCredential`: **conserva el mismo uid y todos sus datos**, y antes de empezar se descarga una **copia de seguridad automática**. Si no quieres cambiar nada todavía, «Ahora no, seguir como hasta ahora» deja todo como estaba.
+- **Invitados** (Más → Invitados, solo administrador): crear usuario + contraseña inicial, ver la lista, desactivar/reactivar, nueva contraseña y eliminar (borra su cuenta y sus datos en la nube). Cada invitado ve su Rumbo **vacío y con todas las funciones**, con sus propias metas, recordatorios, puntos y recompensas; no ve el panel de invitados ni la configuración de la nube. «Cerrar sesión» está en Más.
+- **Aislamiento**: cada perfil tiene su propia base local (`rumbo` para el administrador, `rumbo-u-{uid}` para cada invitado) y en Firestore `users/{uid}/**` solo lo lee y escribe ese uid (`firestore.rules`).
+- **Cómo crea el administrador a un invitado sin cerrar su sesión (gratis, sin Cloud Functions)**: usa una segunda instancia de Firebase con nombre propio (`rumbo-invitados`, sin persistencia). Sin Admin SDK, esa es también la única manera de administrar la cuenta ajena (desactivar, cambiar contraseña, borrar), así que **el administrador guarda la contraseña vigente de cada invitado en su propio árbol de Firestore** (`users/{admin}/guests/{uid}`), protegido por las reglas. Consecuencias que debes conocer: el administrador puede ver la contraseña de cada invitado (y el invitado hoy no puede cambiarla por su cuenta); «desactivar» cambia la contraseña de Auth por una aleatoria (los accesos ya abiertos caducan en ~1 h); y cualquiera con la clave web pública del proyecto podría registrar cuentas de correo/contraseña (quedan aisladas por las reglas y sin datos). Es el precio de no usar servidores de pago.
+- **Primer administrador**: `config/admin` es un candado de una sola vez (se lee sin sesión, se crea solo con tu propio uid y nadie lo puede cambiar). Si la nube no está configurada, la app sigue funcionando en local como antes.
+
+#### Pasos para activarlo en tu proyecto Firebase (una vez)
+1. Consola de Firebase → Authentication → Método de acceso → activa **Correo electrónico/contraseña** (el anónimo y Google se pueden dejar).
+2. Publica las reglas nuevas: pega `firestore.rules` en Firestore → Reglas → Publicar (o `firebase deploy --only firestore:rules`).
+3. Despliega la app (ver «Desplegar en GitHub Pages»), ábrela, en la pantalla «Protege tu Rumbo con una cuenta» elige tu usuario y contraseña. Se descarga la copia de seguridad y tus datos quedan con llave.
+4. Más → Invitados → crea los perfiles que quieras y pásales usuario y contraseña.
+
+### Tablero 2027 con imagen
+En Año: **Copiar metas 2027** (texto de todas las metas anuales, mensuales y semanales, con su «por qué», listo para ChatGPT o Midjourney) y **Subir imagen del tablero** (una por año). La imagen se comprime en el navegador a JPEG de **≈300 KB como máximo** (lado mayor 1600 px), se guarda en IndexedDB y se sincroniza dentro del documento del usuario (límite de Firestore 1 MB). **Sin Firebase Storage.** Sin imagen, no queda ningún hueco.
+
+### Repaso anual y «¿Cómo sé que lo logré?»
+- **Repaso anual** (Más → Repasos, y un aviso en Año durante diciembre y enero): metas anuales cumplidas y no cumplidas del año, con casillas para **pasar las no cumplidas al año siguiente** (quedan marcadas como reprogramadas).
+- Campo opcional **«¿Cómo sé que lo logré?»** al crear o editar una meta; se ve en su ficha y en el texto que se copia del tablero.
+
+### Pruebas
+- `npm test`: 222 pruebas (puntos, listas, tablero, repaso anual, cuentas, migraciones…).
+- `npm run test:emulador`: pruebas de inicio de sesión y reglas contra el **emulador de Firebase** (Auth 9099 + Firestore 8080; nunca tocan la nube real). Necesitan Java 21+ y `firebase-tools`; ver `tests-emulador/`. Comprueban: crear invitado sin cerrar la sesión del administrador, entrar como invitado, que un invitado no lee lo del administrador ni al revés, desactivar/reactivar, nueva contraseña, eliminar, migración anónima→administrador sin perder datos y el candado de `config/admin`.
+- Para usar la app contra el emulador en local: `VITE_FIREBASE_EMULATOR=1 npm run dev`.
+
 ## Limitaciones conocidas y pendientes
 
 - Sin push con la app cerrada (ver arriba).
 - Conflictos de sincronización: gana el último `updatedAt`; no hay fusión campo a campo.
 - Los borrados lógicos no se purgan nunca de Firestore.
 - Los datos de ejemplo de 2027 son editables pero no hay botón "restaurar ejemplo".
+- Un invitado no puede cambiar su propia contraseña (la administra el administrador).
 - El inicio de sesión con Google usa ventana emergente; en algunos iPhone en modo app instalada puede bloquearse (alternativa: dejar la sesión anónima y usar exportar/importar).
 - Pendiente de pulir: marcar días anteriores de un hábito (por diseño no se permite, para mantener la disciplina), buscador de metas y arrastrar para reordenar.

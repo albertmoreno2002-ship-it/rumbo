@@ -142,13 +142,14 @@ export function buildSeedReminders(nowMs = Date.now()): Reminder[] {
 }
 
 /** Siembra una sola vez por dispositivo y solo si la base está vacía. */
-export async function seedIfNeeded(): Promise<boolean> {
+/** `blank`: perfil de invitado, que empieza vacío (sin metas ni hábitos de ejemplo). */
+export async function seedIfNeeded(opts: { blank?: boolean } = {}): Promise<boolean> {
   const done = await db.settings.get('local:seeded');
   if (done) {
-    await migrateOrdenSplit();
+    if (!opts.blank) await migrateOrdenSplit();
     return false;
   }
-  const empty = (await db.goals.count()) === 0 && (await db.habits.count()) === 0;
+  const empty = !opts.blank && (await db.goals.count()) === 0 && (await db.habits.count()) === 0;
   await db.transaction('rw', [db.goals, db.habits, db.reminders, db.settings], async () => {
     if (empty) {
       await db.goals.bulkPut(buildSeedGoals());
@@ -157,6 +158,6 @@ export async function seedIfNeeded(): Promise<boolean> {
     }
     await db.settings.put({ key: 'local:seeded', value: true, updatedAt: Date.now() });
   });
-  await migrateOrdenSplit();
+  if (!opts.blank) await migrateOrdenSplit();
   return empty;
 }

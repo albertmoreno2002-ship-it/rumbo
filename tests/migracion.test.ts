@@ -17,8 +17,8 @@ const V1 = {
   settings: 'key, updatedAt',
 };
 
-describe('migración del esquema de IndexedDB (v1 → v2)', () => {
-  it('conserva todos los datos y añade las tablas de recompensas', async () => {
+describe('migración del esquema de IndexedDB (v1 → v3)', () => {
+  it('conserva todos los datos y añade las tablas de recompensas y de listas', async () => {
     const name = `rumbo-viejo-${Math.random()}`;
     const vieja = new Dexie(name);
     vieja.version(1).stores(V1);
@@ -29,18 +29,20 @@ describe('migración del esquema de IndexedDB (v1 → v2)', () => {
 
     const nueva = new RumboDB(name);
     await nueva.open();
-    expect(nueva.verno).toBe(2);
+    expect(nueva.verno).toBe(3);
     expect((await nueva.goals.get('g-viejo'))?.title).toBe('Viajar a París');
     expect((await nueva.pointEvents.get('e1'))?.points).toBe(10);
     expect((await nueva.settings.get('theme'))?.value).toBe('dark');
     expect(await nueva.rewards.count()).toBe(0);
     expect(await nueva.redemptions.count()).toBe(0);
+    expect(await nueva.checklists.count()).toBe(0);
     nueva.close();
     await Dexie.delete(name);
   });
   it('las tablas nuevas viajan a la nube y a las copias', () => {
     expect(SYNC_TABLES).toContain('rewards');
     expect(SYNC_TABLES).toContain('redemptions');
+    expect(SYNC_TABLES).toContain('checklists');
   });
 });
 

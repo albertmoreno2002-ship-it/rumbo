@@ -19,6 +19,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
   const horizon = initial?.horizon ?? defaults?.horizon ?? 'year';
   const [title, setTitle] = useState('');
   const [why, setWhy] = useState('');
+  const [measure, setMeasure] = useState('');
   const [category, setCategory] = useState<Category>('creatividad');
   // Se parte del periodo pedido: así la etiqueta del periodo es válida desde el primer dibujo (aunque la hoja esté cerrada).
   const [period, setPeriod] = useState(initial?.period ?? defaults?.period ?? '2027');
@@ -29,10 +30,11 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
 
   useEffect(() => {
     // Al cerrar se limpia: el texto de antes no debe reaparecer al volver a abrir otro formulario.
-    if (!open) { setError(''); setTitle(''); setWhy(''); setPoints(0); return; }
+    if (!open) { setError(''); setTitle(''); setWhy(''); setMeasure(''); setPoints(0); return; }
     setError('');
     setTitle(initial?.title ?? '');
     setWhy(initial?.why ?? '');
+    setMeasure(initial?.measure ?? '');
     setCategory(initial?.category ?? defaults?.category ?? 'creatividad');
     setPeriod(initial?.period ?? defaults?.period ?? '2027');
     setParentId(initial?.parentId ?? defaults?.parentId ?? '');
@@ -50,9 +52,9 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
     if (!title.trim()) return setError('Ponle un título a la meta.');
     const pts = points > 0 ? points : undefined;
     if (initial) {
-      await updateGoal(initial.id, { title: title.trim(), why: why.trim(), category, period, parentId: parentId || null, points: pts ?? initial.points, priority });
+      await updateGoal(initial.id, { title: title.trim(), why: why.trim(), measure: measure.trim(), category, period, parentId: parentId || null, points: pts ?? initial.points, priority });
     } else {
-      await createGoal({ title, why, horizon, period, parentId: parentId || null, category, points: pts, priority });
+      await createGoal({ title, why, measure, horizon, period, parentId: parentId || null, category, points: pts, priority });
     }
     onClose();
   }
@@ -63,6 +65,9 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
         <Field label="Título">{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Viajar a París" autoFocus />}</Field>
         <Field label="Por qué (tu motivación)">
           {(id) => <Textarea id={id} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="¿Por qué te importa? Esto es lo que leerás cuando cueste." />}
+        </Field>
+        <Field label="¿Cómo sé que lo logré? (opcional)">
+          {(id) => <Input id={id} value={measure} maxLength={140} onChange={(e) => setMeasure(e.target.value)} placeholder="Ej.: Tengo el vuelo reservado y 800 € ahorrados." />}
         </Field>
         <Field label="Categoría">
           {() => (

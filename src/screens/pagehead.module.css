@@ -8,3 +8,6 @@
 .section { display: grid; gap: 10px; }
 .cal { padding: 12px; }
 .split { display: grid; gap: 10px; }
+
+.cta { display: block; padding: 12px 16px; border: 2px dashed var(--ink); border-radius: var(--radius); text-decoration: none; background: var(--paper-2); color: var(--ink); }
+.cta strong { font-family: var(--font-display); color: var(--accent); }

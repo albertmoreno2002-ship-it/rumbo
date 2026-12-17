@@ -109,6 +109,9 @@ export function MetaDetalle() {
         ) : (
           <button className={s.addWhy} type="button" onClick={() => setEditOpen(true)}>+ Añade tu «por qué»</button>
         )}
+        {goal.measure && (
+          <p className={s.measure}><span>¿Cómo sé que lo logré?</span> {goal.measure}</p>
+        )}
         <div className={s.progress}>
           <ProgressBar value={progress} />
           <strong className="display">{pct(progress)}</strong>

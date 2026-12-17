@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDayPlan, useGoalTree, useHabitLogs, useHabits, useNow, useReminders, useReviews, useSetting, useToday } from '../db/hooks';
-import { longDayLabel, isSunday, weekKey } from '../lib/dates';
+import { addDays, longDayLabel, isSunday, weekKey } from '../lib/dates';
 import { DEFAULT_CLOSE_TIME, afterCloseTime, greeting } from '../lib/plan';
 import { weekSummary } from '../lib/weekSummary';
-import { PriorityList, WhyCard } from '../ui/Focus';
-import { PriorityEditor } from '../ui/PriorityEditor';
+import { WhyCard } from '../ui/Focus';
+import { PrioritySection } from '../ui/Priorities';
+import { suggestPriorities } from '../lib/plan';
 import { defaultReviewPeriod } from './Repaso';
 import { DailyHabits } from '../ui/Habits';
 import { ReminderList, bucketReminders } from '../ui/Reminders';
@@ -21,7 +22,6 @@ export function Hoy() {
   const now = useNow();
   const reminders = useReminders();
   const [add, setAdd] = useState(false);
-  const [prios, setPrios] = useState(false);
   const plan = useDayPlan(today);
   const reviews = useReviews();
   const closeTime = useSetting('closeTime', DEFAULT_CLOSE_TIME);
@@ -29,10 +29,11 @@ export function Hoy() {
   const monthReviewed = reviews.some((r) => r.id === `month:${defaultReviewPeriod('month', today)}`);
   const showCierre = afterCloseTime(now, closeTime) && !plan?.closedAt;
   const { overdue, today: todays } = useMemo(() => bucketReminders(reminders, now), [reminders, now]);
-  const hasPrios = (plan?.priorities.length ?? 0) > 0;
   const { goals, tree } = useGoalTree();
   const habits = useHabits();
   const logs = useHabitLogs();
+  const prev = useDayPlan(addDays(today, -1));
+  const ideas = useMemo(() => suggestPriorities({ goals, reminders, day: today, previousPlan: prev }), [goals, reminders, today, prev]);
   const week = useMemo(() => weekSummary(weekKey(today), { goals, tree, habits, logs, reminders }), [today, goals, tree, habits, logs, reminders]);
 
   return (
@@ -52,11 +53,8 @@ export function Hoy() {
       <section className={s.section} aria-labelledby="h-prios">
         <div className={s.head}>
           <h2 id="h-prios">Tus 3 prioridades de hoy</h2>
-          {hasPrios && <button type="button" className={s.textBtn} onClick={() => setPrios(true)}>Cambiar</button>}
         </div>
-        {hasPrios ? <PriorityList plan={plan} day={today} /> : (
-          <Button variant="accent" block onClick={() => setPrios(true)}><Icon name="flag" size={18} /> Elegir prioridades</Button>
-        )}
+        <PrioritySection day={today} suggestions={ideas} />
       </section>
 
       <section className={s.section} aria-labelledby="h-rec">
@@ -91,7 +89,6 @@ export function Hoy() {
       </nav>
 
       <AddReminder open={add} onClose={() => setAdd(false)} />
-      <PriorityEditor day={today} open={prios} onClose={() => setPrios(false)} />
     </div>
   );
 }

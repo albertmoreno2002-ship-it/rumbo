@@ -25,3 +25,6 @@
 .list { display: grid; gap: 12px; }
 .empty { display: grid; justify-items: center; text-align: center; gap: 6px; color: var(--ink-soft); padding: 8px; }
 .titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+.measure { margin: 0; padding: 8px 12px; border: 2px dashed var(--line); border-radius: 14px; background: var(--paper-2); font-weight: 700; }
+.measure span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 700; }

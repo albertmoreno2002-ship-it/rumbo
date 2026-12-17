@@ -19,6 +19,9 @@ import { usePending } from '../db/hooks';
 import { backupFileName, downloadJson, exportBackup, importBackup, parseBackup } from '../db/backup';
 import { enableSync, signInWithGoogle, signOutUser, syncNow, useSyncState } from '../sync/sync';
 import { ErrorText } from '../ui/kit';
+import { emailToUsername } from '../lib/account';
+import { Invitados } from './Invitados';
+import { logout, useAuthState } from '../auth/session';
 import s from './mas.module.css';
 
 function Avisos() {
@@ -86,6 +89,7 @@ function Repasos() {
       <div className={s.btns}>
         <Link to="/repaso/semana"><Button size="small">Repaso semanal</Button></Link>
         <Link to="/repaso/mes"><Button size="small">Repaso mensual</Button></Link>
+        <Link to="/repaso/anio"><Button size="small">Repaso anual</Button></Link>
       </div>
       {reviews.length > 0 && (
         <Card tight>
@@ -118,13 +122,13 @@ function Nube() {
       <h2>Nube (Firebase)</h2>
       <Card>
         <p><strong>Estado:</strong> {STATUS_TEXT[st.status]}{st.lastSync ? ` · ${new Date(st.lastSync).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
-        {st.user && <p className="muted">{st.user.anonymous ? 'Sesión anónima (sin correo)' : `Cuenta: ${st.user.email ?? 'Google'}`}</p>}
+        {st.user && <p className="muted">{st.user.anonymous ? 'Sesión anónima (sin cuenta de usuario)' : `Cuenta: ${emailToUsername(st.user.email) || 'Google'}`}</p>}
         {st.status === 'unconfigured' && <p className="muted" style={{ marginTop: 6 }}>Faltan las variables VITE_FIREBASE_* (mira el README). Mientras tanto, todo se guarda en este dispositivo.</p>}
         <div className={s.btns} style={{ marginTop: 10 }}>
           {st.status === 'off' && <Button variant="accent" size="small" onClick={() => run(enableSync)}>Activar sincronización</Button>}
           {st.user && st.user.anonymous && <Button size="small" onClick={() => run(signInWithGoogle)}>Entrar con Google</Button>}
           {st.user && <Button size="small" onClick={() => run(syncNow)}>Sincronizar ya</Button>}
-          {st.user && <Button size="small" variant="ghost" onClick={() => run(signOutUser)}>Apagar y salir</Button>}
+          {st.user && st.user.anonymous && <Button size="small" variant="ghost" onClick={() => run(signOutUser)}>Apagar y salir</Button>}
         </div>
         <ErrorText>{msg || st.error}</ErrorText>
       </Card>
@@ -201,7 +205,25 @@ const SECTIONS: Section[] = [
   { id: 'ajustes', title: 'Ajustes', desc: 'Tema, hora del cierre, meta principal y avisos', icon: 'cog', view: AjustesYAvisos },
   { id: 'nube', title: 'Nube', desc: 'Sincroniza tus datos entre dispositivos', icon: 'cloud', view: Nube },
   { id: 'copia', title: 'Copia de seguridad', desc: 'Guarda o recupera tus datos en un archivo', icon: 'download', view: Copia },
+  { id: 'invitados', title: 'Invitados', desc: 'Crea perfiles con usuario y contraseña para otras personas', icon: 'me', view: Invitados },
 ];
+
+/** Qué secciones ve cada perfil: el invitado no ve ni la nube del administrador ni el panel de invitados. */
+const visibleSections = (role: 'admin' | 'guest', enabled: boolean) =>
+  SECTIONS.filter((x) => (role === 'admin' || (x.id !== 'nube' && x.id !== 'invitados')) && (x.id !== 'invitados' || enabled));
+
+function Cuenta() {
+  const a = useAuthState();
+  if (!a.enabled || (a.anonymous && !a.username)) return null;
+  return (
+    <Card tight>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <p><strong>Sesión:</strong> {a.username} · {a.role === 'admin' ? 'Administrador' : 'Invitado'}</p>
+        <Button size="small" variant="ghost" onClick={() => void logout()}>Cerrar sesión</Button>
+      </Row>
+    </Card>
+  );
+}
 
 function MenuLink({ to, icon, title, desc, onClick }: { to?: string; icon: string; title: string; desc: string; onClick?: () => void }) {
   const inner = (
@@ -218,8 +240,10 @@ function MenuLink({ to, icon, title, desc, onClick }: { to?: string; icon: strin
 export function Mas() {
   const { section } = useParams();
   const [history, setHistory] = useState(false);
+  const auth = useAuthState();
+  const sections = visibleSections(auth.role, auth.enabled);
   if (section) {
-    const sec = SECTIONS.find((x) => x.id === section);
+    const sec = sections.find((x) => x.id === section);
     if (!sec) return <Navigate to="/mas" replace />;
     const View = sec.view;
     return (
@@ -236,6 +260,8 @@ export function Mas() {
         <Lemon size={90} />
       </header>
 
+      <Cuenta />
+
       <Card>
         <PointsSummary />
       </Card>
@@ -245,7 +271,7 @@ export function Mas() {
         <MenuLink to="/recompensas" icon="gift" title="Recompensas" desc="Canjea tus puntos por premios que eliges tú" />
         <MenuLink to="/ayuda" icon="help" title="Ayuda" desc="Cómo funciona Rumbo, en 4 pasos" />
         <MenuLink icon="clock" title="Historial de puntos" desc="Cómo has ido sumando" onClick={() => setHistory(true)} />
-        {SECTIONS.map((x) => <MenuLink key={x.id} to={`/mas/${x.id}`} icon={x.icon} title={x.title} desc={x.desc} />)}
+        {sections.map((x) => <MenuLink key={x.id} to={`/mas/${x.id}`} icon={x.icon} title={x.title} desc={x.desc} />)}
       </nav>
 
       <section className={s.section} aria-labelledby="h-reglas">

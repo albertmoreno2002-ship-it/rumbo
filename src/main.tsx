@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/global.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
-import { startSync } from './sync/sync';
+import { initAuth } from './auth/session';
 import { watchResume } from './db/resume';
 
 // Service worker: la app se descarga entera y funciona sin conexión. Se actualiza sola.
@@ -19,7 +19,8 @@ registerSW({
   },
 });
 watchResume();
-void startSync();
+// La sincronización arranca desde initAuth, solo cuando ya se sabe quién es el usuario y qué base local le toca.
+void initAuth();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

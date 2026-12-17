@@ -5,7 +5,7 @@ import { db } from './db';
 import { buildTree } from '../lib/progress';
 import { toDayKey, type DayKey } from '../lib/dates';
 import { pendingCount } from '../lib/reminders';
-import type { DayPlan, Goal, Habit, HabitLog, PointEvent, Redemption, Reminder, Review, Reward } from '../lib/types';
+import type { Checklist, DayPlan, Goal, Habit, HabitLog, PointEvent, Redemption, Reminder, Review, Reward } from '../lib/types';
 
 const EMPTY: never[] = [];
 
@@ -81,4 +81,10 @@ export function usePending() {
   const reminders = useReminders();
   const now = useNow();
   return useMemo(() => pendingCount(reminders, now), [reminders, now]);
+}
+
+/** Listas de pendientes de un día. */
+export function useChecklists(day: DayKey): Checklist[] {
+  const rows = useLiveQuery(() => db.checklists.where('day').equals(day).toArray(), [day]);
+  return useMemo(() => (rows ?? EMPTY).filter((c) => !c.deleted), [rows]);
 }

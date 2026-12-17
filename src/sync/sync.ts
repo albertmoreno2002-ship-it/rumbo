@@ -119,12 +119,12 @@ export async function startSync(): Promise<void> {
   set({ status: 'connecting' });
   try {
     const { auth } = await loadFirebase();
-    const { onAuthStateChanged, signInAnonymously } = await import('firebase/auth');
+    const { onAuthStateChanged } = await import('firebase/auth');
     onAuthStateChanged(auth, async (u) => {
       detach();
       if (!u) {
+        // Sin sesión no se sincroniza nada: la pantalla de inicio de sesión (auth/session.ts) pide usuario y contraseña.
         set({ user: null, status: 'off' });
-        if (!localStorage.getItem(OFF_KEY)) await signInAnonymously(auth);
         return;
       }
       set({ user: { uid: u.uid, anonymous: u.isAnonymous, email: u.email }, status: 'syncing' });

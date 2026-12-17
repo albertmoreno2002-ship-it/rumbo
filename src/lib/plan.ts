@@ -38,7 +38,8 @@ export function suggestPriorities(input: { goals: Goal[]; reminders: Reminder[];
   live.filter((g) => g.horizon === 'day' && g.period === day && derivedStatus(g, tree) !== 'done').forEach((g) => push(g.title));
   const wk = periodKeyFor('week', day);
   live.filter((g) => g.horizon === 'week' && g.period === wk && derivedStatus(g, tree) !== 'done').forEach((g) => push(g.title));
-  previousPlan?.priorities.forEach((p, i) => { if (!previousPlan.prioDone[i]) push(p); });
+  // Las listas de pendientes no se sugieren: sus pendientes se pasan a mañana en el Cierre.
+  previousPlan?.priorities.forEach((p, i) => { if (!previousPlan.prioDone[i] && previousPlan.prioKinds?.[i] !== 'list') push(p); });
   return out.slice(0, 8);
 }
 

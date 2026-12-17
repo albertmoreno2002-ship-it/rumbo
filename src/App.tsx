@@ -20,8 +20,11 @@ import { TourHost } from './ui/Tour';
 import { Arranque } from './screens/Arranque';
 import { Cierre } from './screens/Cierre';
 import { Repaso } from './screens/Repaso';
+import { RepasoAnio } from './screens/RepasoAnio';
 import { FocusLayout } from './ui/FocusLayout';
 import { ResolverProvider } from './ui/Resolver';
+import { Login } from './screens/Login';
+import { useAuthState } from './auth/session';
 
 function Routing() {
   useApplyTheme();
@@ -39,6 +42,7 @@ function Routing() {
         <Route path="recompensas" element={<Recompensas />} />
         <Route path="ayuda" element={<Ayuda />} />
         <Route path="yo" element={<Navigate to="/mas" replace />} />
+        <Route path="repaso/anio" element={<RepasoAnio />} />
         <Route path="repaso/:kind" element={<Repaso />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
         <Route path="*" element={<Navigate to="/hoy" replace />} />
@@ -53,14 +57,20 @@ function Routing() {
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const auth = useAuthState();
+  const usable = auth.phase === 'ready';
   useEffect(() => {
+    if (!usable) return;
     (async () => {
-      await seedIfNeeded();
+      // Un invitado empieza con su rumbo vacío: sin las metas de ejemplo del administrador.
+      await seedIfNeeded({ blank: auth.role === 'guest' });
       await migrateData();
       await syncGoalPoints();
       setReady(true);
     })();
-  }, []);
+  }, [usable, auth.role]);
+  if (auth.phase === 'loading') return null;
+  if (auth.phase === 'login' || auth.phase === 'offer-admin') return <Login />;
   if (!ready) return null;
   // HashRouter: funciona en GitHub Pages y sin conexión sin reglas de servidor.
   return (

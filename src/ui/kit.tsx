@@ -1,4 +1,4 @@
-import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type Ref, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { motion } from 'framer-motion';
 import s from './kit.module.css';
 import { Icon } from './Icons';
@@ -87,7 +87,7 @@ export function Field({ label, children, error }: { label: string; children: (id
     </div>
   );
 }
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input className={s.input} {...p} />;
+export const Input = ({ ref, className, ...p }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) => <input ref={ref} className={cx(s.input, className)} {...p} />;
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={s.textarea} {...p} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select className={s.select} {...p} />;
 /** Hora de 24 horas con dos selectores (hora y minutos): se ve «22:00» en cualquier idioma del dispositivo. */
