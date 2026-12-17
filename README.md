@@ -172,11 +172,22 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 
 ## Verificación
 
-- `npm run build` ✔ · `npm test` ✔ (176 tests: periodo por defecto (mes y semana reales), resumen y mensaje vacío de Semana, formato de porcentaje, hora de 24 h, confirmación de borrado, recorrido en localStorage, aviso de iPhone, ejemplos de recompensas, semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, recordatorios, canje de recompensas, migración v1→v2 de la base de datos, calendario, ayuda, copia de seguridad, con `fake-indexeddb`).
+- `npm run build` ✔ · `npm test` ✔ (185 tests: reglas de puntos (hábito una vez al día, meta semanal al llegar al objetivo, recordatorio hecho +5, reprogramar sin puntos, recompensas sin restar puntos), periodo por defecto (mes y semana reales), resumen y mensaje vacío de Semana, formato de porcentaje, hora de 24 h, confirmación de borrado, recorrido en localStorage, aviso de iPhone, ejemplos de recompensas, semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, recordatorios, canje de recompensas, migración v1→v2 de la base de datos, calendario, ayuda, copia de seguridad, con `fake-indexeddb`).
 - **Navegador (móvil 375×812)**: recorridas las 5 pestañas y la ayuda; creada una meta anual, mensual (con meta madre) y semanal; marcado un hábito; reprogramado un recordatorio; creada y canjeada una recompensa; sin textos en inglés ni controles sin nombre.
 - **Sin conexión**: probado con `npm run preview`: tras la primera carga se instala el service worker (18 recursos en caché), se apagó el servidor, se recargó y la app arrancó con todos sus datos.
 - APIs revisadas contra la documentación oficial o los tipos instalados de cada librería: Badging (MDN), notificaciones web en iOS (WebKit), Firebase Auth/Firestore (documentación + tipos del SDK, incluido `auth/credential-already-in-use`), `importScripts` de Workbox (tipos de `workbox-build`), despliegue de Vite en GitHub Pages.
 - **No verificado**: el flujo real de Atajos en un iPhone, ni notificaciones/insignia en un dispositivo físico (no tengo acceso a ellos desde aquí).
+
+## Correcciones de la ronda de revisión (3)
+
+- **Mes/Año/Semana**: el mensaje «Aún no hay metas en este periodo» sale una sola vez; el título de la semana es «Semana 51 · 14–20 dic» (sin romperse en dos líneas).
+- **Calendario**: «Hecho» va tachado en verde; «No hecho» NO va tachado, con borde discontinuo y etiqueta propia («× No hecho»).
+- **Accesibilidad**: botones de recordatorios con nombre claro («Marcar como hecho: …», «Reprogramar: …»), sin textos ocultos duplicados; las tarjetas de meta se leen «Meta: …, progreso N %».
+- **Repasos**: el periodo aparece una sola vez (en el selector).
+- **Metas sin fecha**: se listan con la etiqueta «Sin fecha» y su botón es «Fijar fecha» (con fecha sigue siendo «Reprogramar»).
+- **Cierre de la noche**: el paso «Mañana» tiene «Saltar este paso»; si no hay prioridades, el cierre lo dice («Mañana empieza en blanco»).
+- **Diálogos y formularios**: las hojas (y el recorrido) se desmontan al instante al cerrar o guardar; los formularios se vacían al cerrarse, para que no reaparezca texto viejo.
+- Probado solo en el perfil de pruebas del servidor local (no se tocaron datos reales ni se probó Google ni la importación).
 
 ## Limitaciones conocidas y pendientes
 

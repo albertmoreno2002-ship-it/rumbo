@@ -1,7 +1,6 @@
 import { longDayLabel, monthDays, weekDays, weekdayIndex, type DayKey, type MonthKey, type WeekKey } from '../lib/dates';
 import { hhmm } from '../lib/format';
 import type { Reminder } from '../lib/types';
-import { Chip } from './kit';
 import s from './calendar.module.css';
 
 const LETTERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -63,6 +62,7 @@ export function WeekStrip({ week, byDay, today, selected, onSelect }: { week: We
 }
 
 const STATUS = { open: null, done: 'Hecho', notdone: 'No hecho' } as const;
+const STATE_CLASS = { open: '', done: s.done, notdone: s.notdone } as const;
 
 /** Lista sencilla (solo lectura) de lo que hay en un día. */
 export function DayReminders({ day, items, titleFor }: { day: DayKey; items: Reminder[]; titleFor?: (d: DayKey) => string }) {
@@ -71,10 +71,10 @@ export function DayReminders({ day, items, titleFor }: { day: DayKey; items: Rem
       <h3 className={s.dayTitle}>{titleFor ? titleFor(day) : longDayLabel(day)}</h3>
       {items.length === 0 && <p className="muted">Nada programado este día.</p>}
       {items.map((r) => (
-        <div key={r.id} className={`${s.row} ${r.status !== 'open' ? s.closed : ''}`}>
+        <div key={r.id} className={`${s.row} ${STATE_CLASS[r.status]}`} data-status={r.status}>
           <strong>{hhmm(r.dueAt)}</strong>
           <span className={s.t}>{r.title}</span>
-          {STATUS[r.status] && <Chip>{STATUS[r.status]}</Chip>}
+          {STATUS[r.status] && <span className={`${s.tag} ${r.status === 'done' ? s.tagDone : s.tagNot}`}>{r.status === 'done' ? '✓ ' : '× '}{STATUS[r.status]}</span>}
         </div>
       ))}
     </section>

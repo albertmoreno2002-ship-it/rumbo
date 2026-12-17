@@ -61,12 +61,11 @@ export function Repaso() {
         <div>
           <p className={s.kicker}>Repaso guiado</p>
           <h1>Repaso {kind === 'week' ? 'semanal' : 'mensual'}</h1>
-          <p className={s.period}>{reviewPeriodLabel(kind, period)}</p>
         </div>
         <Sprout size={88} />
       </header>
 
-      <PeriodStepper horizon={kind} period={period} onChange={(p) => setParams({ p }, { replace: true })} />
+      <PeriodStepper horizon={kind} period={period} onChange={(p) => setParams({ p }, { replace: true })} format={(p) => reviewPeriodLabel(kind, p)} />
 
       <Card className={s.stats}>
         <div><strong>{st.points}</strong><span>puntos</span></div>

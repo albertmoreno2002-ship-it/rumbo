@@ -13,7 +13,7 @@ export function AddReminder({ open, onClose, goalId }: { open: boolean; onClose:
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setTitle(''); setError(''); return; }
     const d = new Date(Date.now() + 3_600_000);
     d.setMinutes(0, 0, 0);
     setTitle('');

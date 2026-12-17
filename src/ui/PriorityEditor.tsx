@@ -13,7 +13,7 @@ export function PriorityEditor({ day, open, onClose }: { day: DayKey; open: bool
   const goals = useGoals();
   const reminders = useReminders();
   const [draft, setDraft] = useState<string[]>(['', '', '']);
-  useEffect(() => { if (open) setDraft([...(plan?.priorities ?? []), '', '', ''].slice(0, 3)); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setDraft(open ? [...(plan?.priorities ?? []), '', '', ''].slice(0, 3) : ['', '', '']); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const suggestions = useMemo(() => suggestPriorities({ goals, reminders, day, previousPlan: prev }), [goals, reminders, day, prev]);
   async function save() {
     const list = normalizePriorities(draft);

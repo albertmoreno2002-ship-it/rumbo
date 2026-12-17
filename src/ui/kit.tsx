@@ -1,5 +1,5 @@
 import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import s from './kit.module.css';
 import { Icon } from './Icons';
 import { CATEGORY_META } from '../lib/categories';
@@ -141,32 +141,30 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       document.body.style.overflow = prev;
     };
   }, [open, onClose]);
+  // Sin animación de salida: al cerrar, la hoja se desmonta en el acto (con AnimatePresence podía quedarse a medias
+  // si el navegador pausaba las animaciones, dejando el diálogo visible con el texto anterior).
+  if (!open) return null;
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div className={s.backdrop} key="bd" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <div className={s.sheetWrap} key="sw">
-            <motion.div
-              className={s.sheet}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            >
-              <div className={s.grab} />
-              <div className={s.sheetHead}>
-                <h2 id={titleId}>{title}</h2>
-                <IconButton icon="x" label="Cerrar" onClick={onClose} />
-              </div>
-              {children}
-            </motion.div>
+    <>
+      <motion.div className={s.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose} />
+      <div className={s.sheetWrap}>
+        <motion.div
+          className={s.sheet}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+        >
+          <div className={s.grab} />
+          <div className={s.sheetHead}>
+            <h2 id={titleId}>{title}</h2>
+            <IconButton icon="x" label="Cerrar" onClick={onClose} />
           </div>
-        </>
-      )}
-    </AnimatePresence>
+          {children}
+        </motion.div>
+      </div>
+    </>
   );
 }

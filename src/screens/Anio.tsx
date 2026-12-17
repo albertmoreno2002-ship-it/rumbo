@@ -15,7 +15,7 @@ export function Anio() {
       <section className={s.hero}>
         <div className={s.heroText}>
           <p className={s.kicker}>Tu rumbo</p>
-          <p className={s.sub}>{summaryText(list.length, done, overall)}</p>
+          {list.length > 0 && <p className={s.sub}>{summaryText(list.length, done, overall)}</p>}
         </div>
         <div className={s.art} aria-hidden="true"><Mountains size={110} /></div>
       </section>

@@ -64,9 +64,9 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
           {rc > 0 && <Chip color="#ffd96b" title="Veces reprogramado">Reprogramado {rc}×</Chip>}
         </div>
         <div className={s.actions}>
-          <button type="button" className={`${s.act} ${s.actDone}`} onClick={() => void complete()}><Icon name="check" size={18} strokeWidth={3} /> Hecho</button>
-          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'reschedule')}><Icon name="clock" size={18} /> Reprogramar</button>
-          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'notdone')}><Icon name="x" size={18} /> No hecho</button>
+          <button type="button" className={`${s.act} ${s.actDone}`} onClick={() => void complete()} aria-label={`Marcar como hecho: ${r.title}`}><Icon name="check" size={18} strokeWidth={3} /> Hecho</button>
+          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'reschedule')} aria-label={`Reprogramar: ${r.title}`}><Icon name="clock" size={18} /> Reprogramar</button>
+          <button type="button" className={s.act} onClick={() => resolver.open(r.id, 'notdone')} aria-label={`Marcar como no hecho: ${r.title}`}><Icon name="x" size={18} /> No hecho</button>
         </div>
       </motion.div>
     </motion.li>

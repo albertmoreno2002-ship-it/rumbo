@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import type { Goal } from '../lib/types';
 import type { GoalTree } from '../lib/progress';
 import { derivedStatus, goalProgress, hasParts } from '../lib/progress';
-import { childHorizon, periodLabel } from '../lib/dates';
+import { childHorizon, hasPeriod, periodLabel } from '../lib/dates';
 import { countLabel } from '../lib/periods';
 import { pct } from '../lib/format';
 import { setGoalDone } from '../db/repo';
@@ -43,7 +43,7 @@ export function GoalCard({ goal, tree, parent, showPeriod, byId }: { goal: Goal;
           </button>
         ) : null}
         <div className={s.col}>
-        <Link to={`/meta/${goal.id}`} className={s.body}>
+        <Link to={`/meta/${goal.id}`} className={s.body} aria-label={`Meta: ${goal.title}, progreso ${pct(progress)}`}>
           <div className={s.top}>
             <h3 className={s.title}>{goal.title}</h3>
             <ArtBadge art={art} imp={imp} size={60} />
@@ -51,7 +51,7 @@ export function GoalCard({ goal, tree, parent, showPeriod, byId }: { goal: Goal;
           {goal.why && <p className={s.why}>{goal.why}</p>}
           <div className={s.chips}>
             <CategoryChip category={goal.category} />
-            {showPeriod && <Chip>{periodLabel(goal.horizon, goal.period)}</Chip>}
+            {(showPeriod || !hasPeriod(goal.horizon, goal.period)) && <Chip>{periodLabel(goal.horizon, goal.period)}</Chip>}
             {status === 'rescheduled' && <Chip color="#ffd96b">{STATUS_LABEL.rescheduled}</Chip>}
             {kids > 0 && <Chip>{countLabel(childHorizon(goal.horizon) ?? 'day', kids)}</Chip>}
           </div>

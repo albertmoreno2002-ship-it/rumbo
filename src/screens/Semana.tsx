@@ -10,7 +10,7 @@ import { GoalForm } from '../ui/GoalForm';
 import { Button, Card, Sheet } from '../ui/kit';
 import { Icon } from '../ui/Icons';
 import { Sprout } from '../ui/Art';
-import { defaultPeriod, periodKicker } from '../lib/periods';
+import { defaultPeriod, periodKicker, reviewPeriodLabel } from '../lib/periods';
 import { weekSummary, weekSummaryText } from '../lib/weekSummary';
 import { remindersByDay, upcomingDays } from '../lib/calendar';
 import { addDays, longDayLabel, parseWeekKey, weekDays, weekKey, type DayKey } from '../lib/dates';
@@ -24,7 +24,6 @@ export function Semana() {
   const today = useToday();
   const reminders = useReminders();
   const allHabits = useHabits();
-  const habits = allHabits.filter((h) => h.kind === 'weekly');
   const logs = useHabitLogs();
   const { goals, tree } = useGoalTree();
   const [picked, setPicked] = useState<DayKey | null>(null);
@@ -49,7 +48,7 @@ export function Semana() {
         <div className={s.art} aria-hidden="true"><Sprout size={84} /></div>
       </section>
 
-      <PeriodStepper horizon="week" period={period} onChange={(p) => { setPicked(null); setParams({ p }, { replace: true }); }} heading big />
+      <PeriodStepper horizon="week" period={period} onChange={(p) => { setPicked(null); setParams({ p }, { replace: true }); }} format={(p) => reviewPeriodLabel('week', p)} heading big />
 
       <section className={s.section} aria-labelledby="h-cal">
         <h2 id="h-cal">Calendario</h2>
@@ -62,7 +61,7 @@ export function Semana() {
       <section className={s.section} aria-labelledby="h-metas">
         <h2 id="h-metas">Metas semanales</h2>
         <WeeklyGoals week={period} />
-        <GoalsPanel horizon="week" period={period} withParent empty={habits.length ? null : undefined} onNew={() => setChooser(true)} />
+        <GoalsPanel horizon="week" period={period} withParent empty={null} onNew={() => setChooser(true)} />
       </section>
 
       <section className={s.section} aria-labelledby="h-prox">

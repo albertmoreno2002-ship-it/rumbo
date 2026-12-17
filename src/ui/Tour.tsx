@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useLiveQuery } from '../db/hooks';
 import { db } from '../db/db';
 import { TOUR_EVENT, TOUR_KEY, TOUR_SCREENS, readTour, writeTour, type TourState } from '../lib/ayuda';
@@ -48,10 +48,10 @@ export function TourHost() {
 
   const last = step === TOUR_SCREENS.length - 1;
   const cur = TOUR_SCREENS[step];
+  // Sin animación de salida: al saltar o terminar, el recorrido se desmonta en el acto.
+  if (!open) return null;
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className={s.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className={s.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div className={s.card} ref={first} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-title">
             <button type="button" className={s.skip} onClick={() => finish('saltado')}>Saltar</button>
             <div className={s.ico} aria-hidden="true"><Icon name={cur.icon} size={44} strokeWidth={1.8} /></div>
@@ -68,7 +68,5 @@ export function TourHost() {
             </div>
           </div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

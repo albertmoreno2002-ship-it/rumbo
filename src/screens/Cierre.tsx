@@ -81,8 +81,14 @@ export function Cierre() {
       <div className={s.end}>
         <Moon size={160} />
         <h1>Buenas noches</h1>
-        <p className="muted">Mañana empiezas con:</p>
-        <ol className={s.endList}>{list.map((p) => <li key={p}>{p}</li>)}</ol>
+        {list.length > 0 ? (
+          <>
+            <p className="muted">Mañana empiezas con:</p>
+            <ol className={s.endList}>{list.map((p) => <li key={p}>{p}</li>)}</ol>
+          </>
+        ) : (
+          <p className="muted">Mañana empieza en blanco: elegirás tus prioridades por la mañana.</p>
+        )}
         {intention.trim() && <p className={s.quote}>“{intention.trim()}”</p>}
         <Link to="/hoy"><Button variant="forest">Ir a Hoy</Button></Link>
       </div>
@@ -152,7 +158,10 @@ export function Cierre() {
           </section>
           <Row style={{ justifyContent: 'space-between' }}>
             <Button variant="ghost" onClick={() => setStep(0)}>Atrás</Button>
-            <Button variant="forest" onClick={() => setStep(2)} disabled={!prios.some((p) => p.trim())}>Siguiente <Icon name="arrow" size={18} strokeWidth={3} /></Button>
+            <Row>
+              <Button variant="ghost" onClick={() => setStep(2)}>Saltar este paso</Button>
+              <Button variant="forest" onClick={() => setStep(2)} disabled={!prios.some((p) => p.trim())}>Siguiente <Icon name="arrow" size={18} strokeWidth={3} /></Button>
+            </Row>
           </Row>
         </>
       )}

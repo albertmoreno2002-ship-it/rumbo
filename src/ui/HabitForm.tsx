@@ -20,7 +20,7 @@ export function HabitForm({ open, onClose, initial, kind: kindProp }: { open: bo
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setName(''); setError(''); return; }
     setError('');
     setName(initial?.name ?? '');
     setKind(initial?.kind ?? kindProp ?? 'daily');

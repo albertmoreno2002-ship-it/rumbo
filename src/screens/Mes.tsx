@@ -29,14 +29,14 @@ export function Mes() {
       <section className={s.hero}>
         <div className={s.heroText}>
           <p className={s.kicker}>{periodKicker('month', period, today)}</p>
-          <p className={s.sub}>{summaryText(list.length, done, overall)}</p>
+          {list.length > 0 && <p className={s.sub}>{summaryText(list.length, done, overall)}</p>}
         </div>
         <div className={s.art} aria-hidden="true"><Sprout size={96} /></div>
       </section>
 
       <PeriodStepper horizon="month" period={period} onChange={(p) => { setPicked(null); setParams({ p }, { replace: true }); }} heading big />
 
-      <GoalsPanel horizon="month" period={period} withParent empty="Aún no hay metas para este mes. Elige una meta anual y pregúntate: ¿qué paso toca este mes?" />
+      <GoalsPanel horizon="month" period={period} withParent empty="Aún no hay metas en este periodo. Elige una meta anual y pregúntate: ¿qué paso toca este mes?" />
 
       <section className={s.section}>
         <h2>Calendario</h2>

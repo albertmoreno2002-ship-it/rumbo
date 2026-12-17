@@ -28,7 +28,8 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!open) return;
+    // Al cerrar se limpia: el texto de antes no debe reaparecer al volver a abrir otro formulario.
+    if (!open) { setError(''); setTitle(''); setWhy(''); setPoints(0); return; }
     setError('');
     setTitle(initial?.title ?? '');
     setWhy(initial?.why ?? '');
