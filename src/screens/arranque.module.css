@@ -6,7 +6,7 @@
 .sec { display: grid; gap: 10px; }
 .draft { display: grid; gap: 10px; }
 .checks { display: grid; gap: 10px; }
-.check { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; border: 2px solid var(--line); border-radius: 18px; background: var(--paper-2); box-shadow: var(--shadow-sm); transition: background 0.25s, transform 0.15s; }
+.check { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; border: 2px solid var(--line); border-radius: 18px; background: var(--paper-2); box-shadow: var(--shadow-sm); transition: background 0.25s, transform 0.15s; }
 .check:active { transform: translate(2px, 2px); box-shadow: none; }
 .box { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); display: grid; place-items: center; background: var(--paper); }
 .on { background: color-mix(in srgb, var(--forest-2) 18%, var(--paper-2)); }

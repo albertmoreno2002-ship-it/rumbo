@@ -2,7 +2,7 @@
 .top h1 { font-size: 2.2rem; }
 .kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; margin-bottom: 6px; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
-.step { flex: 1; display: flex; align-items: center; gap: 6px; justify-content: center; padding: 6px 4px; border-radius: 999px; border: 2px solid var(--ink-soft); color: var(--ink-soft); font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; }
+.step { flex: 1; display: flex; align-items: center; gap: 6px; justify-content: center; padding: 6px 4px; border-radius: 999px; border: 2px solid var(--ink-soft); color: var(--ink-soft); font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; }
 .step span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-3); font-size: 0.75rem; }
 .cur { border-color: var(--line); color: var(--ink); background: var(--paper-2); box-shadow: var(--shadow-sm); }
 .cur span { background: var(--pink); color: var(--pink-ink); }

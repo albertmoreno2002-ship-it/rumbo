@@ -2,7 +2,7 @@
 .item { position: relative; border-radius: var(--radius); }
 .bg {
   position: absolute; inset: 0; border-radius: var(--radius); display: flex; align-items: center; gap: 8px;
-  font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; padding: 0 22px; border: 2px solid var(--line);
+  font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; padding: 0 22px; border: 2px solid var(--line);
 }
 .bgDone { background: var(--forest-2); color: #fff; justify-content: flex-start; }
 .bgMove { background: var(--pink); color: var(--pink-ink); justify-content: flex-end; }
@@ -26,7 +26,7 @@
 .actions { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; }
 .act {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 4px 6px;
-  font-family: var(--font-display); font-weight: 600; font-size: 0.85rem;
+  font-family: var(--font-display); font-weight: 800; font-size: 0.85rem;
   border: 2px solid var(--line); border-radius: 12px; background: var(--paper);
 }
 .actDone { background: var(--forest-2); color: #fff; }

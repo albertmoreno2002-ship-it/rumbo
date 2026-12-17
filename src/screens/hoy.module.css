@@ -14,5 +14,5 @@
 .streakRow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .streak svg { color: var(--pink); fill: var(--pink); }
-.link { margin-left: auto; font-family: var(--font-display); font-weight: 600; text-underline-offset: 3px; }
+.link { margin-left: auto; font-family: var(--font-display); font-weight: 800; text-underline-offset: 3px; }
 .link + .link { margin-left: 0; }

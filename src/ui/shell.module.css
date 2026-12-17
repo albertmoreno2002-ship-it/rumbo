@@ -6,7 +6,7 @@
   max-width: 560px; width: 100%; margin: 0 auto;
   background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px);
 }
-.brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; letter-spacing: -0.02em; }
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }
 .headRight { display: flex; align-items: center; gap: 8px; }
 .main {
@@ -25,7 +25,7 @@
 }
 .tab {
   display: grid; justify-items: center; gap: 2px; padding: 4px 0; text-decoration: none; color: var(--ink-soft);
-  font-family: var(--font-display); font-weight: 600; font-size: 0.78rem;
+  font-family: var(--font-display); font-weight: 800; font-size: 0.78rem;
 }
 .iconWrap {
   position: relative; display: grid; place-items: center; width: 52px; height: 32px; border-radius: 999px;

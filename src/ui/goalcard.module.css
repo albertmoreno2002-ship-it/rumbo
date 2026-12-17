@@ -6,7 +6,7 @@
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .bar { display: flex; align-items: center; gap: 10px; }
 .bar > :first-child { flex: 1; }
-.num { font-family: var(--font-display); font-weight: 700; min-width: 3ch; text-align: right; }
+.num { font-family: var(--font-display); font-weight: 900; min-width: 3ch; text-align: right; }
 .check {
   flex: none; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--line);
   background: var(--paper); display: grid; place-items: center; color: var(--pink-ink);
