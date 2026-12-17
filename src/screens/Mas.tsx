@@ -152,7 +152,7 @@ function Copia() {
         </Row>
         <label className={s.file}>
           <Icon name="upload" size={18} /> Importar JSON
-          <input type="file" accept="application/json,.json" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <input type="file" aria-label="Elegir el archivo de copia de seguridad (JSON)" accept="application/json,.json" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
         {msg && <p style={{ marginTop: 8 }}>{msg}</p>}
       </Card>

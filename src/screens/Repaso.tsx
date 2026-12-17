@@ -90,7 +90,7 @@ export function Repaso() {
           </Field>
         ))}
         <Row style={{ justifyContent: 'space-between' }}>
-          <Button variant="ghost" onClick={() => nav('/yo')}>Volver</Button>
+          <Button variant="ghost" onClick={() => nav('/mas/repasos')}>Volver</Button>
           <Button variant="accent" type="submit">{existing ? 'Actualizar repaso' : 'Guardar repaso'}</Button>
         </Row>
         {saved && <p className={s.ok}>Guardado. Ajusta una cosa y sigue.</p>}

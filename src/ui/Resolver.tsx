@@ -17,7 +17,7 @@ const ResolverCtx = createContext<Ctx>({ open: () => {}, openOverdue: () => {} }
 export const useResolver = () => useContext(ResolverCtx);
 
 /**
- * Cierre obligatorio: un recordatorio solo se cierra con Done, Reschedule (fecha y hora nuevas)
+ * Cierre obligatorio: un recordatorio solo se cierra con Hecho, Reprogramar (fecha y hora nuevas)
  * o No hecho (motivo de la lista). La hoja se puede cerrar, pero el recordatorio sigue vencido.
  */
 export function ResolverProvider({ children }: { children: ReactNode }) {
@@ -94,7 +94,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
   async function done() {
     if (!r) return;
     const res = await completeReminderById(r.id);
-    if (res.ok) celebrate({ points: r.points, label: 'Done' });
+    if (res.ok) celebrate({ points: r.points, label: 'Hecho' });
     else setError(res.error);
   }
   async function reschedule() {
@@ -109,7 +109,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
   }
 
   return (
-    <Sheet open={!!id && !!r && r.status === 'open'} onClose={onClose} title={mode === 'reschedule' ? 'Reschedule' : mode === 'notdone' ? '¿Por qué no se hizo?' : 'Ciérralo'}>
+    <Sheet open={!!id && !!r && r.status === 'open'} onClose={onClose} title={mode === 'reschedule' ? 'Reprogramar' : mode === 'notdone' ? '¿Por qué no se hizo?' : 'Ciérralo'}>
       {r && (
         <div className={s.wrap}>
           <div className={s.what}>
@@ -124,9 +124,9 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
 
           {mode === 'choose' && (
             <div className={s.choose}>
-              <p className="muted">Un pendiente no se descarta: se cumple, se cambia de hora o se anota por qué no se hizo.</p>
-              <Button variant="forest" size="big" block onClick={() => void done()}><Icon name="check" size={24} strokeWidth={3} /> Done</Button>
-              <Button block onClick={() => onMode('reschedule')}><Icon name="clock" size={20} /> Reschedule</Button>
+              <p className="muted">Elige qué pasó con este recordatorio: Hecho, Reprogramar o No hecho.</p>
+              <Button variant="forest" size="big" block onClick={() => void done()}><Icon name="check" size={24} strokeWidth={3} /> Hecho</Button>
+              <Button block onClick={() => onMode('reschedule')}><Icon name="clock" size={20} /> Reprogramar</Button>
               <Button block onClick={() => onMode('notdone')}><Icon name="x" size={20} /> No hecho</Button>
             </div>
           )}

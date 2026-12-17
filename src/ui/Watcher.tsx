@@ -50,7 +50,7 @@ export function Watcher() {
       // Lo que ya estaba vencido al abrir no se vuelve a anunciar: sale en la hoja de pendientes.
       if (first.current || now - r.dueAt > 30 * 60_000) continue;
       fresh.push({ id: key, text: r.title, reminderId: r.id });
-      if (document.visibilityState === 'hidden') void showSystemNotification('Recordatorio · Reminder', r.title, key);
+      if (document.visibilityState === 'hidden') void showSystemNotification('Recordatorio', r.title, key);
     }
     first.current = false;
     saveNotified(notified.current);

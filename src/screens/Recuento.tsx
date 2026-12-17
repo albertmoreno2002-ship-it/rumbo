@@ -23,8 +23,8 @@ export function Recuento() {
     <div className={s.page}>
       <header className={s.top}>
         <div>
-          <p className={s.kicker}>Why didn't I?</p>
-          <h1>Recuento</h1>
+          <p className={s.kicker}>Recuento, sin juicio</p>
+          <h1>¿Por qué no lo hice?</h1>
         </div>
         <Cherries size={96} />
       </header>
@@ -56,7 +56,7 @@ export function Recuento() {
 
       {slippery.length > 0 && (
         <section className={s.section}>
-          <h2>Lo que se te escapa</h2>
+          <h2>Lo que se ha movido varias veces</h2>
           <Card tight>
             {slippery.map((r) => (
               <p key={r.id} className={s.slip}>«{r.title}» · reprogramado {rescheduleCount(r)} veces{r.status === 'open' ? ' · sigue abierto' : ''}</p>
@@ -67,7 +67,7 @@ export function Recuento() {
 
       <section className={s.section}>
         <h2>Historial por semana y meta</h2>
-        {groups.length === 0 && <p className="muted">Aún no hay «no hechos». Eso está bien: cuando los haya, aquí verás el patrón, sin juicio.</p>}
+        {groups.length === 0 && <p className="muted">Aún no hay recordatorios «no hechos». Cuando los haya, aquí verás el patrón, sin juicio.</p>}
         {groups.map((g) => (
           <Card key={g.week} className={s.week}>
             <h3 className={s.weekHead}>

@@ -48,3 +48,5 @@
   background: var(--forest); color: var(--paper-2); border: 2px solid var(--paper-2); font-size: 0.7rem; font-weight: 700; display: grid; place-items: center;
 }
 [data-theme='dark'] .count { color: #0f1a14; }
+
+@media (prefers-reduced-motion: reduce) { .main, .overdue { animation: none; } }
