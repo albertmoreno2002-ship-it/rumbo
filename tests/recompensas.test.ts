@@ -153,3 +153,17 @@ describe('recompensas en la copia de seguridad', () => {
     expect(() => parseBackup(mala)).toThrow(/coste/);
   });
 });
+
+import { REWARD_EXAMPLES, exampleLabel } from '../src/lib/rewards';
+
+describe('ejemplos de recompensas de la pantalla vacía', () => {
+  it('son los tres pedidos, con su coste', () => {
+    expect(REWARD_EXAMPLES.map(exampleLabel)).toEqual(['Un café especial · 50 puntos', 'Una tarde libre · 150 puntos', 'Un libro · 300 puntos']);
+  });
+  it('cada uno es una recompensa válida (nombre y coste positivo)', () => {
+    for (const e of REWARD_EXAMPLES) {
+      expect(e.name.trim()).not.toBe('');
+      expect(normalizeCost(e.cost)).toBe(e.cost);
+    }
+  });
+});

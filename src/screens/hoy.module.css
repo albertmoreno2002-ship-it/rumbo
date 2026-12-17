@@ -22,3 +22,6 @@
 .textBtn { background: none; border: 0; font-family: var(--font-display); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; color: var(--ink); }
 .alert { display: flex; align-items: flex-start; gap: 6px; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
 .links { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; padding-top: 4px; }
+
+.weekLine { display: block; padding: 10px 14px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper-2); text-decoration: none; font-size: 0.95rem; }
+.weekLine strong { font-family: var(--font-display); }

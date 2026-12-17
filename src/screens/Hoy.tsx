@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useDayPlan, useNow, useReminders, useReviews, useSetting, useToday } from '../db/hooks';
+import { useDayPlan, useGoalTree, useHabitLogs, useHabits, useNow, useReminders, useReviews, useSetting, useToday } from '../db/hooks';
 import { longDayLabel, isSunday, weekKey } from '../lib/dates';
 import { DEFAULT_CLOSE_TIME, afterCloseTime, greeting } from '../lib/plan';
+import { weekSummary } from '../lib/weekSummary';
 import { PriorityList, WhyCard } from '../ui/Focus';
 import { PriorityEditor } from '../ui/PriorityEditor';
 import { defaultReviewPeriod } from './Repaso';
@@ -29,6 +30,10 @@ export function Hoy() {
   const showCierre = afterCloseTime(now, closeTime) && !plan?.closedAt;
   const { overdue, today: todays } = useMemo(() => bucketReminders(reminders, now), [reminders, now]);
   const hasPrios = (plan?.priorities.length ?? 0) > 0;
+  const { goals, tree } = useGoalTree();
+  const habits = useHabits();
+  const logs = useHabitLogs();
+  const week = useMemo(() => weekSummary(weekKey(today), { goals, tree, habits, logs, reminders }), [today, goals, tree, habits, logs, reminders]);
 
   return (
     <div className={s.page}>
@@ -65,6 +70,10 @@ export function Hoy() {
         <ReminderList reminders={todays} empty={overdue.length ? 'Nada más para hoy.' : 'Nada pendiente para hoy.'} />
         <Button block onClick={() => setAdd(true)}><Icon name="plus" size={18} strokeWidth={3} /> Nuevo recordatorio</Button>
       </section>
+
+      <Link to="/semana" className={s.weekLine}>
+        <strong>Esta semana:</strong> {week.total > 0 ? `${week.done} de ${week.total} metas cumplidas` : 'aún sin metas semanales'} <span aria-hidden="true">→</span>
+      </Link>
 
       <section className={s.section} aria-labelledby="h-hab">
         <h2 id="h-hab">Hábitos de hoy</h2>

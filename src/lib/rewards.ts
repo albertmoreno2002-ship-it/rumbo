@@ -25,3 +25,13 @@ export const normalizeCost = (n: unknown): number => {
   const v = Math.round(Number(n));
   return Number.isFinite(v) && v >= 1 ? v : 0;
 };
+
+/** Ejemplos que se pueden tocar para crear una recompensa al instante (pantalla vacía y formulario). */
+export const REWARD_EXAMPLES: ReadonlyArray<{ name: string; cost: number }> = [
+  { name: 'Un café especial', cost: 50 },
+  { name: 'Una tarde libre', cost: 150 },
+  { name: 'Un libro', cost: 300 },
+];
+
+/** Texto de un ejemplo: «Un café especial · 50 puntos». */
+export const exampleLabel = (e: { name: string; cost: number }): string => `${e.name} · ${e.cost} puntos`;

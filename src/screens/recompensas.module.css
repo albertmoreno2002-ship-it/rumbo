@@ -14,3 +14,13 @@
 .edit { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); }
 .canje { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink-soft) 50%, transparent); }
 .canje:last-child { border-bottom: 0; }
+
+.examples { display: grid; gap: 10px; }
+.exampleList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.example {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  background: var(--paper-2); color: var(--ink); border: 2px dashed var(--line); border-radius: var(--radius);
+  padding: 12px 14px; font: inherit; font-weight: 700; min-height: 48px;
+}
+.example span { flex: 1; min-width: 0; }
+.example:active { transform: translateY(1px); }

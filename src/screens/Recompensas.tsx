@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePointEvents, useRedemptions, useRewards } from '../db/hooks';
 import { createReward, deleteReward, redeemReward, undoRedemption, updateReward } from '../db/repo';
-import { balance, canRedeem } from '../lib/rewards';
+import { REWARD_EXAMPLES, balance, canRedeem, exampleLabel } from '../lib/rewards';
 import { longDayLabel } from '../lib/dates';
 import type { Reward } from '../lib/types';
 import { Button, Card, Chip, ErrorText, Field, Input, Row, Sheet } from '../ui/kit';
@@ -11,7 +11,6 @@ import { Icon } from '../ui/Icons';
 import { Lemon } from '../ui/Art';
 import s from './recompensas.module.css';
 
-const IDEAS = [{ name: 'Café especial', cost: 50 }, { name: 'Comprar un libro', cost: 300 }];
 
 function RewardForm({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: Reward }) {
   const [name, setName] = useState('');
@@ -41,7 +40,7 @@ function RewardForm({ open, onClose, initial }: { open: boolean; onClose: () => 
         {!initial && (
           <div style={{ marginBottom: 12 }}>
             <p className="muted" style={{ marginBottom: 6 }}>Ideas (toca para usar):</p>
-            <Row>{IDEAS.map((i) => <Chip key={i.name} onClick={() => { setName(i.name); setCost(String(i.cost)); }}>{i.name} · {i.cost} puntos</Chip>)}</Row>
+            <Row>{REWARD_EXAMPLES.map((i) => <Chip key={i.name} onClick={() => { setName(i.name); setCost(String(i.cost)); }}>{exampleLabel(i)}</Chip>)}</Row>
           </div>
         )}
         <Field label="Nombre">{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej.: Café especial" maxLength={60} />}</Field>
@@ -70,6 +69,15 @@ export function Recompensas() {
   const [form, setForm] = useState<{ open: boolean; initial?: Reward }>({ open: false });
   const [confirm, setConfirm] = useState<Reward | null>(null);
   const [msg, setMsg] = useState('');
+
+  async function addExample(e: { name: string; cost: number }) {
+    try {
+      await createReward(e);
+      setMsg('');
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   async function redeem(r: Reward) {
     const res = await redeemReward(r.id);
@@ -100,7 +108,22 @@ export function Recompensas() {
 
       <section className={s.section} aria-labelledby="h-prem">
         <h2 id="h-prem">Tus recompensas</h2>
-        {rewards.length === 0 && <p className="muted">Aún no tienes recompensas. Crea una: algo pequeño que te apetezca de verdad.</p>}
+        {rewards.length === 0 && (
+          <div className={s.examples}>
+            <p className="muted">Aún no tienes recompensas. Toca un ejemplo para crearla al momento, o escribe la tuya:</p>
+            <ul className={s.exampleList}>
+              {REWARD_EXAMPLES.map((e) => (
+                <li key={e.name}>
+                  <button type="button" className={s.example} onClick={() => void addExample(e)} aria-label={`Crear la recompensa ${exampleLabel(e)}`}>
+                    <Icon name="gift" size={20} />
+                    <span>{exampleLabel(e)}</span>
+                    <Icon name="plus" size={18} strokeWidth={3} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {rewards.map((r) => {
           const ok = canRedeem(bal, r.cost);
           return (
