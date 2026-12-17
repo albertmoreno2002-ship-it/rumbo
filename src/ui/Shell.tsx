@@ -9,11 +9,13 @@ import { Watcher } from './Watcher';
 import s from './shell.module.css';
 
 const TABS = [
-  { to: '/', label: 'Metas', icon: 'goals', end: true },
-  { to: '/hoy', label: 'Hoy', icon: 'today' },
-  { to: '/recuento', label: 'Recuento', icon: 'recount' },
-  { to: '/yo', label: 'Yo', icon: 'me' },
+  { to: '/hoy', label: 'Hoy', icon: 'today', match: ['/hoy'] },
+  { to: '/semana', label: 'Semana', icon: 'week', match: ['/semana'] },
+  { to: '/mes', label: 'Mes', icon: 'month', match: ['/mes'] },
+  { to: '/anio', label: 'Año', icon: 'goals', match: ['/anio', '/meta'] },
+  { to: '/mas', label: 'Más', icon: 'more', match: ['/mas', '/recuento', '/recompensas', '/ayuda', '/repaso'] },
 ];
+const inside = (path: string, bases: string[]) => bases.some((b) => path === b || path.startsWith(`${b}/`));
 
 export function Shell() {
   const loc = useLocation();
@@ -46,10 +48,10 @@ export function Shell() {
       </main>
       <nav className={s.nav} aria-label="Principal">
         {TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `${s.tab} ${isActive ? s.active : ''}`}>
+          <NavLink key={t.to} to={t.to} aria-current={inside(loc.pathname, t.match) ? 'page' : undefined} className={`${s.tab} ${inside(loc.pathname, t.match) ? s.active : ''}`}>
             <span className={s.iconWrap}>
               <Icon name={t.icon} size={24} />
-              {t.to === '/hoy' && pending > 0 && <span className={s.count} aria-label={`${pending} pendientes`}>{pending > 9 ? '9+' : pending}</span>}
+              {t.to === '/hoy' && pending > 0 && <span className={s.count} aria-label={`${pending} pendiente${pending === 1 ? '' : 's'}`}>{pending > 9 ? '9+' : pending}</span>}
             </span>
             <span className={s.tabLabel}>{t.label}</span>
           </NavLink>

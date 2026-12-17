@@ -36,6 +36,13 @@ const P: Record<string, ReactNode> = {
   undo: <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
   pulse: <path d="M3 12h4l2-6 4 12 2-6h6" />,
   flag: <path d="M5 21V4m0 0h12l-2 4 2 4H5" />,
+  week: <><rect x="3" y="5" width="18" height="15" rx="2.500" /><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2" /></>,
+  month: <><rect x="3" y="5" width="18" height="15" rx="2.500" /><path d="M3 10h18M8 3v4M16 3v4M7 13.500h.01M12 13.500h.01M17 13.500h.01M7 17h.01M12 17h.01" /></>,
+  more: <><circle cx="5.500" cy="12" r="1.600" /><circle cx="12" cy="12" r="1.600" /><circle cx="18.500" cy="12" r="1.600" /></>,
+  gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v8h14v-8M12 8v12M12 8c-2.500 0-4-1-4-2.500S9.500 3 12 8zM12 8c2.500 0 4-1 4-2.500S14.500 3 12 8z" /></>,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01" /></>,
+  cog: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
+  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
 };
 
 export type IconName = keyof typeof P;

@@ -10,3 +10,14 @@
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .file { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 2px dashed var(--ink); border-radius: 999px; font-family: var(--font-display); font-weight: 800; cursor: pointer; position: relative; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.back { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 800; text-decoration: none; color: var(--ink-soft); }
+.menuList { display: grid; gap: 10px; }
+.menu {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; text-decoration: none; color: var(--ink);
+  background: var(--paper-2); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.menu:active { transform: translate(2px, 2px); box-shadow: none; }
+.menuIco { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper-3); }
+.menuText { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.menuText strong { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
+.menuText small { color: var(--ink-soft); font-size: 0.82rem; }

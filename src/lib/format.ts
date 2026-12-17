@@ -49,3 +49,6 @@ export function quickSlots(now: number): Array<{ label: string; at: number }> {
   slots.push({ label: 'Lunes 09:00', at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + daysToMon, 9, 0).getTime() });
   return slots;
 }
+
+/** Porcentaje con un solo formato en toda la app: «45 %» (con espacio duro, como pide la norma). */
+export const pct = (n: number): string => `${Math.round(Number.isFinite(n) ? n : 0)}\u00a0%`;

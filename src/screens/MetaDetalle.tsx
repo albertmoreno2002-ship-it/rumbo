@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGoalTree } from '../db/hooks';
+import { pct } from '../lib/format';
+import { GOAL_NOUN } from '../lib/periods';
 import { ancestors, derivedStatus, goalProgress, hasParts } from '../lib/progress';
 import { childHorizon, periodLabel, shiftPeriod, toDayKey, periodKeyFor, parentPeriod, weekStart, type Horizon } from '../lib/dates';
 import { deleteGoal, newId, rescheduleGoal, setGoalDone, setSubtasks, updateGoal } from '../db/repo';
@@ -18,7 +20,7 @@ import { Cherries } from '../ui/Art';
 import s from './detalle.module.css';
 
 const CHILD_TITLE: Record<Horizon, string> = { year: 'Metas del año', month: 'Metas del mes', week: 'Metas de la semana', day: 'Metas del día' };
-const STATUS_LABEL = { pending: 'Pendiente', doing: 'En curso', done: 'Done', rescheduled: 'Reprogramada' } as const;
+const STATUS_LABEL = { pending: 'Pendiente', doing: 'En curso', done: 'Hecha', rescheduled: 'Reprogramada' } as const;
 
 export function MetaDetalle() {
   const { id } = useParams();
@@ -38,7 +40,7 @@ export function MetaDetalle() {
       <Card>
         <h2>Meta no encontrada</h2>
         <p className="muted">Puede que se haya eliminado.</p>
-        <Button onClick={() => nav('/')} variant="accent" style={{ marginTop: 12 }}>Volver al tablero</Button>
+        <Button onClick={() => nav('/anio')} variant="accent" style={{ marginTop: 12 }}>Volver al tablero</Button>
       </Card>
     );
   }
@@ -64,7 +66,7 @@ export function MetaDetalle() {
   async function toggleDone() {
     const done = status === 'done';
     await setGoalDone(goal!.id, !done);
-    if (!done) celebrate({ points: goal!.points, label: 'Done' });
+    if (!done) celebrate({ points: goal!.points, label: 'Hecho' });
   }
 
   async function addSub() {
@@ -78,13 +80,13 @@ export function MetaDetalle() {
     const next = goal!.subtasks.map((x) => (x.id === sid ? { ...x, done: !x.done } : x));
     await setSubtasks(goal!.id, next);
     const t = next.find((x) => x.id === sid)!;
-    if (t.done) celebrate({ label: 'Nice' });
+    if (t.done) celebrate({ label: 'Bien' });
   }
 
   return (
     <div className={s.page}>
       <nav className={s.crumbs} aria-label="Ruta">
-        <Link to="/">Tablero</Link>
+        <Link to="/anio">Tablero</Link>
         {crumbs.map((c) => (<span key={c.id}> / <Link to={`/meta/${c.id}`}>{c.title}</Link></span>))}
       </nav>
 
@@ -106,18 +108,18 @@ export function MetaDetalle() {
         )}
         <div className={s.progress}>
           <ProgressBar value={progress} />
-          <strong className="display">{Math.round(progress)}%</strong>
+          <strong className="display">{pct(progress)}</strong>
         </div>
-        {!leafNoSubs && <p className={s.note}>El avance se calcula con sus {kids.length ? 'metas hijas' : ''}{kids.length && goal.subtasks.length ? ' y ' : ''}{goal.subtasks.length ? 'subtareas' : ''}.</p>}
+        {!leafNoSubs && <p className={s.note}>El avance se calcula con sus {kids.length && ch ? GOAL_NOUN[ch].many : ''}{kids.length && goal.subtasks.length ? ' y ' : ''}{goal.subtasks.length ? 'subtareas' : ''}.</p>}
         <Row>
           {!parts && (
             <Button variant={status === 'done' ? 'plain' : 'accent'} onClick={toggleDone}>
-              <Icon name={status === 'done' ? 'undo' : 'check'} size={18} strokeWidth={3} /> {status === 'done' ? 'Reabrir' : 'Done'}
+              <Icon name={status === 'done' ? 'undo' : 'check'} size={18} strokeWidth={3} /> {status === 'done' ? 'Reabrir' : 'Marcar como hecha'}
             </Button>
           )}
           <Button size="small" onClick={() => setEditOpen(true)}><Icon name="edit" size={16} /> Editar</Button>
           <Button size="small" onClick={() => { setMovePeriod(shiftPeriod(goal.horizon, goal.period, 1)); setMoveOpen(true); }}>
-            <Icon name="clock" size={16} /> Reschedule
+            <Icon name="clock" size={16} /> Reprogramar
           </Button>
           <IconButton icon="trash" label="Eliminar meta" onClick={() => setDelOpen(true)} />
         </Row>
@@ -127,7 +129,7 @@ export function MetaDetalle() {
       {leafNoSubs && status !== 'done' && (
         <Card tight>
           <label className={s.sliderLabel}>
-            <span>Avance manual: <strong>{Math.round(goal.manualProgress)}%</strong></span>
+            <span>Avance manual: <strong>{pct(goal.manualProgress)}</strong></span>
             <input type="range" min={0} max={100} step={5} value={goal.manualProgress} onChange={(e) => void updateGoal(goal.id, { manualProgress: Number(e.target.value) })} />
           </label>
         </Card>
@@ -160,14 +162,12 @@ export function MetaDetalle() {
         <section className={s.section}>
           <h2>{CHILD_TITLE[ch]}</h2>
           <div className={s.list}>
-            <AnimatePresence mode="popLayout">
-              {kids.map((k) => <GoalCard key={k.id} goal={k} tree={tree} byId={byId} showPeriod />)}
-            </AnimatePresence>
+            {kids.map((k) => <GoalCard key={k.id} goal={k} tree={tree} byId={byId} showPeriod />)}
             {kids.length === 0 && (
-              <div className={s.empty}><Cherries size={80} /><p>Desglósala en {ch === 'month' ? 'metas mensuales' : ch === 'week' ? 'metas semanales' : 'pasos del día'}.</p></div>
+              <div className={s.empty}><Cherries size={80} /><p>Desglósala en {GOAL_NOUN[ch].many}.</p></div>
             )}
           </div>
-          <Button variant="forest" block onClick={() => setChildOpen(true)}><Icon name="plus" size={18} strokeWidth={3} /> Añadir meta {ch === 'month' ? 'mensual' : ch === 'week' ? 'semanal' : 'del día'}</Button>
+          <Button variant="forest" block onClick={() => setChildOpen(true)}><Icon name="plus" size={18} strokeWidth={3} /> Añadir {GOAL_NOUN[ch].one}</Button>
         </section>
       )}
 
@@ -184,10 +184,10 @@ export function MetaDetalle() {
       </Sheet>
 
       <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="¿Eliminar esta meta?">
-        <p style={{ marginBottom: 12 }}>Se eliminará «{goal.title}»{kids.length ? ' y todas sus metas hijas' : ''}. Los puntos ya ganados se conservan en el historial salvo los de metas que dejen de existir.</p>
+        <p style={{ marginBottom: 12 }}>Se eliminará «{goal.title}»{kids.length ? ' y todo lo que cuelga de ella' : ''}. Los puntos ya ganados se conservan en el historial salvo los de metas que dejen de existir.</p>
         <Row style={{ justifyContent: 'flex-end' }}>
           <Button variant="ghost" onClick={() => setDelOpen(false)}>Cancelar</Button>
-          <Button variant="danger" onClick={async () => { await deleteGoal(goal.id); nav('/', { replace: true }); }}>Eliminar</Button>
+          <Button variant="danger" onClick={async () => { await deleteGoal(goal.id); nav('/anio', { replace: true }); }}>Eliminar</Button>
         </Row>
       </Sheet>
     </div>

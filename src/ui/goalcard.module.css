@@ -1,12 +1,15 @@
 .card { display: flex; gap: 12px; align-items: flex-start; }
-.body { flex: 1; min-width: 0; text-decoration: none; display: grid; gap: 8px; color: inherit; }
+.col { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.parent { font-size: 0.85rem; color: var(--ink-soft); text-underline-offset: 3px; }
+.parent strong { color: var(--ink); }
+.body { min-width: 0; text-decoration: none; display: grid; gap: 8px; color: inherit; }
 .title { font-size: 1.25rem; }
 .done .title { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
 .why { font-size: 0.85rem; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .bar { display: flex; align-items: center; gap: 10px; }
 .bar > :first-child { flex: 1; }
-.num { font-family: var(--font-display); font-weight: 900; min-width: 3ch; text-align: right; }
+.num { font-family: var(--font-display); font-weight: 900; min-width: 5ch; white-space: nowrap; text-align: right; }
 .check {
   flex: none; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--line);
   background: var(--paper); display: grid; place-items: center; color: var(--accent-ink);
@@ -16,7 +19,7 @@
 .checked { background: var(--forest-2); color: #fff; }
 .pct {
   flex: none; width: 34px; height: 34px; margin-top: 2px; display: grid; place-items: center;
-  font-size: 0.65rem; font-weight: 700; border-radius: 50%; border: 2px dashed var(--ink-soft); color: var(--ink-soft);
+  font-size: 0.6rem; font-weight: 700; white-space: nowrap; border-radius: 50%; border: 2px dashed var(--ink-soft); color: var(--ink-soft);
 }
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .top .title { flex: 1; }

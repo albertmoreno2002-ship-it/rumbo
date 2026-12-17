@@ -3,7 +3,9 @@ import { motion } from 'framer-motion';
 import type { Goal } from '../lib/types';
 import type { GoalTree } from '../lib/progress';
 import { derivedStatus, goalProgress, hasParts } from '../lib/progress';
-import { periodLabel } from '../lib/dates';
+import { childHorizon, periodLabel } from '../lib/dates';
+import { countLabel } from '../lib/periods';
+import { pct } from '../lib/format';
 import { setGoalDone } from '../db/repo';
 import { Card, CategoryChip, Chip, ProgressBar } from './kit';
 import { Icon } from './Icons';
@@ -13,7 +15,7 @@ import { effectivePriority, PRIORITY_META } from '../lib/priority';
 import { useCelebrate } from './Celebrate';
 import s from './goalcard.module.css';
 
-const STATUS_LABEL = { pending: 'Pendiente', doing: 'En curso', done: 'Done', rescheduled: 'Reprogramada' } as const;
+const STATUS_LABEL = { pending: 'Pendiente', doing: 'En curso', done: 'Hecha', rescheduled: 'Reprogramada' } as const;
 
 export function GoalCard({ goal, tree, parent, showPeriod, byId }: { goal: Goal; tree: GoalTree; parent?: Goal; showPeriod?: boolean; byId: Map<string, Goal> }) {
   const celebrate = useCelebrate();
@@ -29,19 +31,18 @@ export function GoalCard({ goal, tree, parent, showPeriod, byId }: { goal: Goal;
     e.preventDefault();
     e.stopPropagation();
     await setGoalDone(goal.id, !done);
-    if (!done) celebrate({ points: goal.points, label: 'Done' });
+    if (!done) celebrate({ points: goal.points, label: 'Hecho' });
   }
 
   return (
-    <motion.div layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
       <Card imp={imp} className={`${s.card} ${done ? s.done : ''}`}>
         {!parts ? (
           <button type="button" className={`${s.check} ${done ? s.checked : ''}`} onClick={toggle} aria-label={done ? `Marcar «${goal.title}» como pendiente` : `Marcar «${goal.title}» como hecha`} aria-pressed={done}>
             {done && <Icon name="check" size={18} strokeWidth={3} />}
           </button>
-        ) : (
-          <span className={s.pct} aria-hidden="true">{Math.round(progress)}%</span>
-        )}
+        ) : null}
+        <div className={s.col}>
         <Link to={`/meta/${goal.id}`} className={s.body}>
           <div className={s.top}>
             <h3 className={s.title}>{goal.title}</h3>
@@ -52,14 +53,15 @@ export function GoalCard({ goal, tree, parent, showPeriod, byId }: { goal: Goal;
             <CategoryChip category={goal.category} />
             {showPeriod && <Chip>{periodLabel(goal.horizon, goal.period)}</Chip>}
             {status === 'rescheduled' && <Chip color="#ffd96b">{STATUS_LABEL.rescheduled}</Chip>}
-            {kids > 0 && <Chip>{kids} hija{kids > 1 ? 's' : ''}</Chip>}
-            {parent && <Chip title="Meta madre">↳ {parent.title}</Chip>}
+            {kids > 0 && <Chip>{countLabel(childHorizon(goal.horizon) ?? 'day', kids)}</Chip>}
           </div>
           <div className={s.bar}>
             <ProgressBar value={progress} label={`Progreso de ${goal.title} (importancia ${PRIORITY_META[imp].label.toLowerCase()})`} />
-            <span className={s.num}>{Math.round(progress)}%</span>
+            <span className={s.num}>{pct(progress)}</span>
           </div>
         </Link>
+        {parent && <Link to={`/meta/${parent.id}`} className={s.parent}>↳ Meta madre: <strong>{parent.title}</strong></Link>}
+        </div>
       </Card>
     </motion.div>
   );

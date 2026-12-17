@@ -5,10 +5,13 @@ import { syncGoalPoints } from './db/repo';
 import { useApplyTheme } from './lib/theme';
 import { CelebrateProvider } from './ui/Celebrate';
 import { Shell } from './ui/Shell';
-import { Metas } from './screens/Metas';
+import { Anio } from './screens/Anio';
+import { Mes } from './screens/Mes';
+import { Semana } from './screens/Semana';
+import { Mas } from './screens/Mas';
+import { LegacyHome } from './screens/LegacyHome';
 import { MetaDetalle } from './screens/MetaDetalle';
 import { Hoy } from './screens/Hoy';
-import { Yo } from './screens/Yo';
 import { Recuento } from './screens/Recuento';
 import { Arranque } from './screens/Arranque';
 import { Cierre } from './screens/Cierre';
@@ -21,13 +24,18 @@ function Routing() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Metas />} />
+        <Route index element={<LegacyHome />} />
         <Route path="hoy" element={<Hoy />} />
+        <Route path="semana" element={<Semana />} />
+        <Route path="mes" element={<Mes />} />
+        <Route path="anio" element={<Anio />} />
+        <Route path="mas" element={<Mas />} />
+        <Route path="mas/:section" element={<Mas />} />
         <Route path="recuento" element={<Recuento />} />
-        <Route path="yo" element={<Yo />} />
+        <Route path="yo" element={<Navigate to="/mas" replace />} />
         <Route path="repaso/:kind" element={<Repaso />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/hoy" replace />} />
       </Route>
       <Route element={<FocusLayout />}>
         <Route path="arranque" element={<Arranque />} />

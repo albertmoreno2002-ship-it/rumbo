@@ -1,0 +1,10 @@
+.page { display: grid; gap: 20px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.heroText { flex: 1; display: grid; gap: 8px; min-width: 0; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; }
+.title { font-size: 2.1rem; line-height: 1.05; }
+.sub { font-size: 0.9rem; color: var(--ink-soft); }
+.art { flex: none; color: var(--ink); margin-right: -4px; }
+.section { display: grid; gap: 10px; }
+.cal { padding: 12px; }
+.split { display: grid; gap: 10px; }

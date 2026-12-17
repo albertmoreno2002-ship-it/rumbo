@@ -5,4 +5,5 @@
 .main { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; }
 .main::first-letter { text-transform: uppercase; }
 .sub { font-size: 0.8rem; color: var(--ink-soft); }
-.big .main { font-size: 2.2rem; }
+.big .main { font-size: 1.9rem; }
+.main { margin: 0; }

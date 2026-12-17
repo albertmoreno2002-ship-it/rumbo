@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState, type ComponentType } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useGoals, useHabitLogs, useHabits, useReviews, useSetting, useToday } from '../db/hooks';
 import { setSetting } from '../db/repo';
 import { periodLabel } from '../lib/dates';
@@ -18,7 +18,7 @@ import { usePending } from '../db/hooks';
 import { backupFileName, downloadJson, exportBackup, importBackup, parseBackup } from '../db/backup';
 import { enableSync, signInWithGoogle, signOutUser, syncNow, useSyncState } from '../sync/sync';
 import { ErrorText } from '../ui/kit';
-import s from './yo.module.css';
+import s from './mas.module.css';
 
 function Avisos() {
   const [perm, setPerm] = useState<Perm>(permission());
@@ -159,55 +159,88 @@ function Copia() {
   );
 }
 
-export function Yo() {
+function Habitos() {
   const habits = useHabits();
   const logs = useHabitLogs();
   const today = useToday();
   const streaks = useMemo(() => habitStreaks(habits, logs, today), [habits, logs, today]);
-  const [history, setHistory] = useState(false);
   const [form, setForm] = useState<{ open: boolean; initial?: Habit; kind?: 'daily' | 'weekly' }>({ open: false });
+  return (
+    <section className={s.section}>
+      <h2>Hábitos y rachas</h2>
+      <Card tight>
+        {habits.map((h) => (
+          <button key={h.id} type="button" className={s.habit} onClick={() => setForm({ open: true, initial: h })} aria-label={`Editar ${h.name}`}>
+            <Icon name={h.icon} size={20} />
+            <span className={s.hName}>{h.name}<small>{h.kind === 'weekly' ? ` · ${h.target} veces por semana` : ' · diario'} · +{h.points}</small></span>
+            <span className={s.hStreak} aria-label={`Racha actual ${streaks.get(h.id)?.current ?? 0}, mejor ${streaks.get(h.id)?.best ?? 0}`}><Icon name="flame" size={16} /> {streaks.get(h.id)?.current ?? 0}<small> · mejor {streaks.get(h.id)?.best ?? 0}</small></span>
+          </button>
+        ))}
+      </Card>
+      <div className={s.btns}>
+        <Button size="small" onClick={() => setForm({ open: true, kind: 'daily' })}><Icon name="plus" size={16} /> Hábito diario</Button>
+        <Button size="small" onClick={() => setForm({ open: true, kind: 'weekly' })}><Icon name="plus" size={16} /> Meta semanal</Button>
+      </div>
+      <HabitForm open={form.open} onClose={() => setForm({ open: false })} initial={form.initial} kind={form.kind} />
+    </section>
+  );
+}
 
+function AjustesYAvisos() { return <><Ajustes /><Avisos /></>; }
+
+type Section = { id: string; title: string; desc: string; icon: string; view: ComponentType };
+const SECTIONS: Section[] = [
+  { id: 'habitos', title: 'Hábitos y rachas', desc: 'Edita tus hábitos y mira tus rachas', icon: 'flame', view: Habitos },
+  { id: 'repasos', title: 'Repasos', desc: 'Mira cómo fue tu semana o tu mes', icon: 'list', view: Repasos },
+  { id: 'ajustes', title: 'Ajustes', desc: 'Tema, hora del cierre, meta principal y avisos', icon: 'cog', view: AjustesYAvisos },
+  { id: 'nube', title: 'Nube', desc: 'Sincroniza tus datos entre dispositivos', icon: 'cloud', view: Nube },
+  { id: 'copia', title: 'Copia de seguridad', desc: 'Guarda o recupera tus datos en un archivo', icon: 'download', view: Copia },
+];
+
+function MenuLink({ to, icon, title, desc, onClick }: { to?: string; icon: string; title: string; desc: string; onClick?: () => void }) {
+  const inner = (
+    <>
+      <span className={s.menuIco}><Icon name={icon} size={22} /></span>
+      <span className={s.menuText}><strong>{title}</strong><small>{desc}</small></span>
+      <Icon name="right" size={18} />
+    </>
+  );
+  return to ? <Link to={to} className={s.menu}>{inner}</Link> : <button type="button" className={s.menu} onClick={onClick}>{inner}</button>;
+}
+
+/** «Más»: todo lo que no es el plan de hoy, a un toque. */
+export function Mas() {
+  const { section } = useParams();
+  const [history, setHistory] = useState(false);
+  if (section) {
+    const sec = SECTIONS.find((x) => x.id === section);
+    if (!sec) return <Navigate to="/mas" replace />;
+    const View = sec.view;
+    return (
+      <div className={s.page}>
+        <Link to="/mas" className={s.back}><Icon name="left" size={16} /> Más</Link>
+        <View />
+      </div>
+    );
+  }
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <h1>Yo</h1>
+        <h1>Más</h1>
         <Lemon size={90} />
       </header>
 
       <Card>
         <PointsSummary />
-        <Button block style={{ marginTop: 12 }} onClick={() => setHistory(true)}><Icon name="clock" size={18} /> Ver historial de puntos</Button>
       </Card>
 
-      <section className={s.section}>
-        <h2>Rachas</h2>
-        <Card tight>
-          {habits.map((h) => (
-            <button key={h.id} type="button" className={s.habit} onClick={() => setForm({ open: true, initial: h })} aria-label={`Editar ${h.name}`}>
-              <Icon name={h.icon} size={20} />
-              <span className={s.hName}>{h.name}<small>{h.kind === 'weekly' ? ` · ${h.target}×/semana` : ' · diario'} · +{h.points}</small></span>
-              <span className={s.hStreak}><Icon name="flame" size={16} /> {streaks.get(h.id)?.current ?? 0}<small> / mejor {streaks.get(h.id)?.best ?? 0}</small></span>
-            </button>
-          ))}
-        </Card>
-        <div className={s.btns}>
-          <Button size="small" onClick={() => setForm({ open: true, kind: 'daily' })}><Icon name="plus" size={16} /> Hábito diario</Button>
-          <Button size="small" onClick={() => setForm({ open: true, kind: 'weekly' })}><Icon name="plus" size={16} /> Meta semanal</Button>
-        </div>
-      </section>
-
-      <Repasos />
-
-      <Ajustes />
-
-      <Avisos />
-
-      <Nube />
-
-      <Copia />
+      <nav className={s.menuList} aria-label="Más opciones">
+        <MenuLink to="/recuento" icon="recount" title="¿Por qué no lo hice?" desc="Recuento de lo que no salió, sin juicio" />
+        <MenuLink icon="clock" title="Historial de puntos" desc="Cómo has ido sumando" onClick={() => setHistory(true)} />
+        {SECTIONS.map((x) => <MenuLink key={x.id} to={`/mas/${x.id}`} icon={x.icon} title={x.title} desc={x.desc} />)}
+      </nav>
 
       <PointsHistory open={history} onClose={() => setHistory(false)} />
-      <HabitForm open={form.open} onClose={() => setForm({ open: false })} initial={form.initial} kind={form.kind} />
     </div>
   );
 }
