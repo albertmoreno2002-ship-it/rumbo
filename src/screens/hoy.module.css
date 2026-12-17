@@ -1,0 +1,7 @@
+.page { display: grid; gap: 22px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); font-weight: 700; }
+.date { font-size: 2rem; margin-top: 4px; }
+.date::first-letter { text-transform: uppercase; }
+.sun { flex: none; color: var(--ink); }
+.section { display: grid; gap: 10px; }

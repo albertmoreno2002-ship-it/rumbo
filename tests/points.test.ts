@@ -92,3 +92,24 @@ describe('rachas semanales', () => {
     expect(weeklyStreak(['2027-W01', '2027-W03'], '2027-W03')).toEqual({ current: 1, best: 1 });
   });
 });
+
+import { habitStreaks } from '../src/lib/stats';
+import type { Habit, HabitLog } from '../src/lib/types';
+
+describe('rachas por hábito', () => {
+  const mkHabit = (id: string, kind: 'daily' | 'weekly'): Habit => ({
+    id, name: id, kind, points: 10, target: kind === 'weekly' ? 3 : 1, icon: 'star', order: 0, createdAt: 0, updatedAt: 0,
+  });
+  const log = (habitId: string, period: string, done = true): HabitLog => ({
+    id: `${habitId}:${period}`, habitId, period, count: done ? 1 : 0, done, createdAt: 0, updatedAt: 0,
+  });
+  it('separa hábitos diarios y semanales', () => {
+    const res = habitStreaks(
+      [mkHabit('a', 'daily'), mkHabit('b', 'weekly')],
+      [log('a', '2027-01-03'), log('a', '2027-01-04'), log('b', '2026-W53'), log('b', '2027-W01'), log('a', '2027-01-02', false)],
+      '2027-01-04',
+    );
+    expect(res.get('a')).toEqual({ current: 2, best: 2 });
+    expect(res.get('b')).toEqual({ current: 2, best: 2 });
+  });
+});

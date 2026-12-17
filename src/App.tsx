@@ -7,6 +7,8 @@ import { CelebrateProvider } from './ui/Celebrate';
 import { Shell } from './ui/Shell';
 import { Metas } from './screens/Metas';
 import { MetaDetalle } from './screens/MetaDetalle';
+import { Hoy } from './screens/Hoy';
+import { Yo } from './screens/Yo';
 
 function Routing() {
   useApplyTheme();
@@ -14,6 +16,8 @@ function Routing() {
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Metas />} />
+        <Route path="hoy" element={<Hoy />} />
+        <Route path="yo" element={<Yo />} />
         <Route path="meta/:id" element={<MetaDetalle />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

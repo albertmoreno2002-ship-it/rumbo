@@ -1,0 +1,10 @@
+.page { display: grid; gap: 20px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.section { display: grid; gap: 10px; }
+.habit { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 2px; background: none; border: 0; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink-soft) 50%, transparent); text-align: left; }
+.habit:last-child { border-bottom: 0; }
+.hName { flex: 1; font-weight: 700; }
+.hName small, .hStreak small { font-weight: 400; color: var(--ink-soft); }
+.hStreak { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 700; }
+.hStreak svg { color: var(--pink); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }

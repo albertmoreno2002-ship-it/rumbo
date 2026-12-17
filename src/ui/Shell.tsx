@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from './Icons';
+import { PointsChip } from './PointsChip';
 import s from './shell.module.css';
 
 const TABS = [
@@ -18,7 +19,7 @@ export function Shell() {
           <span className={s.dot} aria-hidden="true" />
           Rumbo
         </div>
-        <div className={s.headRight} id="head-right" />
+        <div className={s.headRight}><PointsChip /></div>
       </header>
       <main className={s.main} key={loc.pathname}>
         <Outlet />

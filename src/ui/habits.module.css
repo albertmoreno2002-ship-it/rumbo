@@ -1,0 +1,31 @@
+.list { display: grid; gap: 10px; }
+.row { display: flex; align-items: center; gap: 12px; transition: background 0.3s; }
+.rowDone { background: color-mix(in srgb, var(--forest-2) 14%, var(--paper-2)); }
+.big, .ico {
+  flex: none; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper);
+  display: grid; place-items: center; color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.ico { box-shadow: none; }
+.bigOn { background: var(--forest-2); color: #fff; }
+.info { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.name { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; line-height: 1.15; }
+.week { display: flex; gap: 4px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.62rem; font-weight: 700; border: 1.5px dashed var(--ink-soft); color: var(--ink-soft); }
+.dotOk { background: var(--forest-2); border: 1.5px solid var(--line); color: #fff; }
+.dotMiss { border-style: solid; border-color: var(--pink); color: var(--pink); background: var(--pink-soft); }
+.dotToday { outline: 2px solid var(--line); outline-offset: 1px; }
+.side { display: grid; justify-items: end; gap: 2px; font-size: 0.78rem; }
+.streak { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink-soft); }
+.hot { color: var(--pink); }
+.hot svg { fill: var(--pink); }
+.pts { font-weight: 700; color: var(--ink-soft); }
+.best { color: var(--ink-soft); }
+.pips { display: flex; align-items: center; gap: 6px; }
+.pip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); }
+.pipOn { background: var(--pink); }
+.count { font-weight: 700; margin-left: 4px; }
+.hint { font-size: 0.75rem; color: var(--ink-soft); }
+.stepper { display: flex; gap: 6px; margin-top: 4px; }
+.stepper button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1; }
+.stepper button:last-child { background: var(--pink); color: var(--pink-ink); }
+.stepper button:disabled { opacity: 0.35; }
