@@ -2,7 +2,7 @@
 
 App personal, **offline-first** e instalable (PWA) en iPhone y Mac. Cuatro horizontes (año → mes → semana → día),
 puntos y rachas sin penalización, recordatorios que obligan a cerrarse y un arranque/cierre diario pensado para
-personas a quienes cuesta despertarse. Todo en español, con microcopy en inglés ocasional (*Done*, *Reschedule*, *Today's focus*).
+personas a quienes cuesta despertarse. Todo en español y sin culpa: cumplir suma, no cumplir no resta.
 
 > Nombre elegido: **Rumbo** (corto, en español, "dirección").
 > La imagen de referencia que mencionaste **no llegó** al chat; el estilo sigue la descripción de texto (papel crema, rojo-naranja neón, verde bosque, títulos redondeados, tipografía de máquina de escribir, pestañas de carpeta). Si me la pasas, se afina.
@@ -12,7 +12,7 @@ personas a quienes cuesta despertarse. Todo en español, con microcopy en inglé
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 98 tests
+npm test           # 146 tests
 npm run build      # genera dist/ (con service worker)
 npm run preview    # prueba la versión instalable en http://localhost:4173
 ```
@@ -52,7 +52,26 @@ npm run preview    # prueba la versión instalable en http://localhost:4173
 
 ### Pantallas
 
-Metas (tablero + pestañas de carpeta Año/Mes/Semana/Hoy) · Detalle de meta · **Hoy** · **Arranque** · **Cierre** · Recuento · Yo · Repasos.
+Barra inferior con 5 pestañas: **Hoy · Semana · Mes · Año · Más**.
+
+| Pestaña | Qué hay |
+| --- | --- |
+| **Hoy** (`/hoy`) | Saludo · 3 prioridades · recordatorios de hoy (Hecho / Reprogramar / No hecho) · hábitos como botones grandes (la «Casa» agrupada, 0/6) · Meta principal con su «por qué». |
+| **Semana** (`/semana`) | Lunes–domingo con recordatorios (días tocables) · metas semanales con progreso («1 de 3», +/−) y enlace a su meta mensual · «Próximos días». |
+| **Mes** (`/mes`) | Solo las metas del mes elegido (con su meta madre como enlace) · calendario compacto · flechas y nombre del mes. |
+| **Año** (`/anio`) | «Tablero 2027»: metas anuales con barra de avance, categoría, «por qué» y «X metas mensuales». |
+| **Más** (`/mas`) | Recuento («¿Por qué no lo hice?») · Recompensas · Historial de puntos · Ajustes · Nube · Copia de seguridad · Ayuda · «Cómo ganas puntos». |
+
+Fuera de la barra: Detalle de meta (`/meta/:id`) · Arranque (`/arranque`) · Cierre (`/cierre`) · Repasos · **Ayuda** (`/ayuda`, «Cómo funciona» en 4 pasos; en la primera apertura sale un recorrido de 3 pantallas que se puede saltar). Los enlaces antiguos (`/?h=…`, `/yo`) redirigen a las pantallas nuevas.
+
+### Recompensas
+
+Tú defines el catálogo (nombre + coste en puntos). Canjear gasta **puntos disponibles**, pero el **total histórico y el nivel nunca bajan**; cada canje queda en el historial (`−coste`) y se puede deshacer.
+
+### Migraciones de datos (sin pérdida)
+
+- Dexie **versión 2** (aditiva): tablas nuevas `rewards` y `redemptions`; los datos existentes no se tocan y las copias de seguridad antiguas siguen importándose.
+- `migrateData()` (al arrancar, idempotente): el grupo de hábitos «Orden y espacios» pasa a «Casa» y se quita el texto en inglés «Today's focus: …» del «por qué» de las metas.
 
 ### Fases (un commit por fase)
 
@@ -98,6 +117,18 @@ Cuotas diarias del plan Spark según la documentación oficial: 50 000 lecturas,
 3. **Settings → Secrets and variables → Actions → pestaña Variables**: crea `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` (opcional si no usas la nube).
 4. Cada `push` a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): instala, corre los tests, compila con `VITE_BASE=/<repo>/` y publica. La app queda en `https://TU_USUARIO.github.io/rumbo/`.
 
+### Volver a desplegar (después de cambios)
+
+```bash
+npm test && npm run build          # comprueba que todo pasa
+git add -A && git commit -m "Describe el cambio"
+git push origin main               # el push lanza el despliegue solo
+```
+
+- Sigue el progreso en la pestaña **Actions** del repositorio (tarda ~1–2 min). Para lanzarlo a mano sin cambios: `gh workflow run "Desplegar en GitHub Pages"`.
+- Los datos de cada usuario viven en su navegador (IndexedDB) y en Firebase, así que **desplegar no borra nada**; la base se actualiza sola (migración v1→v2) al abrir la nueva versión.
+- Si la app instalada en el iPhone sigue mostrando la versión vieja: ciérrala del todo y ábrela otra vez (el service worker se actualiza al segundo arranque).
+
 ## Instalar la app
 
 **iPhone (Safari):** abre la URL → botón Compartir → **Añadir a pantalla de inicio** → Añadir. Ábrela desde el icono (no desde Safari).
@@ -127,10 +158,11 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 
 ## Verificación
 
-- `npm run build` ✔ · `npm test` ✔ (98 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, reglas de recordatorios, motivos, repasos, copia de seguridad y base de datos con `fake-indexeddb`).
+- `npm run build` ✔ · `npm test` ✔ (146 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, recordatorios, canje de recompensas, migración v1→v2 de la base de datos, calendario, ayuda, copia de seguridad, con `fake-indexeddb`).
+- **Navegador (móvil 375×812)**: recorridas las 5 pestañas y la ayuda; creada una meta anual, mensual (con meta madre) y semanal; marcado un hábito; reprogramado un recordatorio; creada y canjeada una recompensa; sin textos en inglés ni controles sin nombre.
 - **Sin conexión**: probado con `npm run preview`: tras la primera carga se instala el service worker (18 recursos en caché), se apagó el servidor, se recargó y la app arrancó con todos sus datos.
 - APIs revisadas contra la documentación oficial o los tipos instalados de cada librería: Badging (MDN), notificaciones web en iOS (WebKit), Firebase Auth/Firestore (documentación + tipos del SDK, incluido `auth/credential-already-in-use`), `importScripts` de Workbox (tipos de `workbox-build`), despliegue de Vite en GitHub Pages.
-- **No verificado**: el flujo real de Atajos en un iPhone, el inicio de sesión con Google contra un proyecto real de Firebase, ni notificaciones/insignia en un dispositivo físico (no tengo acceso a ellos desde aquí).
+- **No verificado**: el flujo real de Atajos en un iPhone, ni notificaciones/insignia en un dispositivo físico (no tengo acceso a ellos desde aquí).
 
 ## Limitaciones conocidas y pendientes
 

@@ -62,16 +62,25 @@ export function ResolverProvider({ children }: { children: ReactNode }) {
     setCur(next ? { id: next.id, mode: 'choose', queue: true } : null);
   }, [cur, current, rows, overdue]);
 
+  // Al reprogramar, el recordatorio sigue «abierto» (solo cambia de hora): hay que cerrar la hoja a mano, o pasar al siguiente en la cola.
+  const advance = useCallback(() => {
+    setCur((c) => {
+      if (!c) return null;
+      const next = c.queue ? overdue.find((r) => r.id !== c.id) : undefined;
+      return next ? { id: next.id, mode: 'choose', queue: true } : null;
+    });
+  }, [overdue]);
+
   const value = useMemo(() => ({ open, openOverdue }), [open, openOverdue]);
   return (
     <ResolverCtx.Provider value={value}>
       {children}
-      <ResolveSheet id={cur?.id ?? null} mode={cur?.mode ?? 'choose'} remaining={cur?.queue ? Math.max(0, overdue.length - 1) : 0} onClose={() => setCur(null)} onMode={(m) => setCur((c) => (c ? { ...c, mode: m } : c))} />
+      <ResolveSheet id={cur?.id ?? null} mode={cur?.mode ?? 'choose'} remaining={cur?.queue ? Math.max(0, overdue.length - 1) : 0} onClose={() => setCur(null)} onResolved={advance} onMode={(m) => setCur((c) => (c ? { ...c, mode: m } : c))} />
     </ResolverCtx.Provider>
   );
 }
 
-function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | null; mode: ResolveMode; remaining: number; onClose: () => void; onMode: (m: ResolveMode) => void }) {
+function ResolveSheet({ id, mode, remaining, onClose, onResolved, onMode }: { id: string | null; mode: ResolveMode; remaining: number; onClose: () => void; onResolved: () => void; onMode: (m: ResolveMode) => void }) {
   const row = useLiveQuery(() => (id ? db.reminders.get(id) : undefined), [id]);
   const goals = useGoals();
   const now = useNow(10_000);
@@ -101,6 +110,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
     if (!r) return;
     const res = await rescheduleReminderById(r.id, fromLocalInput(when));
     if (!res.ok) setError(res.error);
+    else onResolved();
   }
   async function notDone() {
     if (!r) return;
