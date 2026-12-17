@@ -4,7 +4,8 @@ import { AnimatePresence } from 'framer-motion';
 import { useGoalTree } from '../db/hooks';
 import { goalProgress } from '../lib/progress';
 import { toDayKey, periodKeyFor, HORIZONS, type Horizon } from '../lib/dates';
-import { Button } from '../ui/kit';
+import { Button, PriorityLegend } from '../ui/kit';
+import { sortByPriority } from '../lib/priority';
 import { GoalCard } from '../ui/GoalCard';
 import { GoalForm } from '../ui/GoalForm';
 import { PeriodStepper } from '../ui/PeriodStepper';
@@ -31,7 +32,8 @@ export function Metas() {
 
   const go = (nh: Horizon, np?: string) => setParams({ h: nh, p: np ?? defaultPeriod(nh) }, { replace: true });
 
-  const list = useMemo(() => goals.filter((g) => g.horizon === h && g.period === period).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt), [goals, h, period]);
+  const list = useMemo(() => goals.filter((g) => g.horizon === h && g.period === period), [goals, h, period]);
+  const sorted = useMemo(() => sortByPriority(list, byId), [list, byId]);
   const overall = list.length ? list.reduce((acc, g) => acc + goalProgress(g, tree), 0) / list.length : 0;
   const doneCount = list.filter((g) => goalProgress(g, tree) >= 100).length;
 
@@ -57,10 +59,11 @@ export function Metas() {
           ))}
         </div>
         <div className={s.panel} role="tabpanel">
+          {list.length > 1 && <PriorityLegend />}
           <div className={s.list}>
             <AnimatePresence mode="popLayout">
-              {list.map((g) => (
-                <GoalCard key={g.id} goal={g} tree={tree} parent={g.parentId ? byId.get(g.parentId) : undefined} showPeriod={false} />
+              {sorted.map((g) => (
+                <GoalCard key={g.id} goal={g} tree={tree} byId={byId} parent={g.parentId ? byId.get(g.parentId) : undefined} showPeriod={false} />
               ))}
             </AnimatePresence>
             {list.length === 0 && (

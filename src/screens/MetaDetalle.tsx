@@ -6,6 +6,9 @@ import { ancestors, derivedStatus, goalProgress, hasParts } from '../lib/progres
 import { childHorizon, periodLabel, shiftPeriod, toDayKey, periodKeyFor, parentPeriod, weekStart, type Horizon } from '../lib/dates';
 import { deleteGoal, newId, rescheduleGoal, setGoalDone, setSubtasks, updateGoal } from '../db/repo';
 import { Button, Card, CategoryChip, Chip, IconButton, Input, ProgressBar, Row, Sheet } from '../ui/kit';
+import { ArtBadge } from '../ui/ArtBadge';
+import { artFor } from '../lib/artFor';
+import { effectivePriority, PRIORITY_META, sortByPriority } from '../lib/priority';
 import { GoalCard } from '../ui/GoalCard';
 import { GoalForm } from '../ui/GoalForm';
 import { PeriodStepper } from '../ui/PeriodStepper';
@@ -44,7 +47,8 @@ export function MetaDetalle() {
   const status = derivedStatus(goal, tree);
   const parts = hasParts(goal, tree);
   const leafNoSubs = !parts;
-  const kids = tree.get(goal.id) ?? [];
+  const kids = sortByPriority(tree.get(goal.id) ?? [], byId);
+  const imp = effectivePriority(goal, byId);
   const ch = childHorizon(goal.horizon);
   const crumbs = ancestors(goal, byId).reverse();
 
@@ -84,13 +88,17 @@ export function MetaDetalle() {
         {crumbs.map((c) => (<span key={c.id}> / <Link to={`/meta/${c.id}`}>{c.title}</Link></span>))}
       </nav>
 
-      <Card className={s.head}>
+      <Card imp={imp} className={s.head}>
         <div className={s.chips}>
           <CategoryChip category={goal.category} />
           <Chip>{periodLabel(goal.horizon, goal.period)}</Chip>
+          <Chip>Importancia {PRIORITY_META[imp].label.toLowerCase()}</Chip>
           <Chip color={status === 'done' ? '#b9de9c' : status === 'rescheduled' ? '#ffd96b' : undefined}>{STATUS_LABEL[status]}</Chip>
         </div>
-        <h1 className={s.title}>{goal.title}</h1>
+        <div className={s.titleRow}>
+          <h1 className={s.title}>{goal.title}</h1>
+          <ArtBadge art={artFor(goal.title, goal.category)} imp={imp} size={84} />
+        </div>
         {goal.why ? (
           <blockquote className={s.why}><span className={s.q}>“</span>{goal.why}</blockquote>
         ) : (
@@ -153,7 +161,7 @@ export function MetaDetalle() {
           <h2>{CHILD_TITLE[ch]}</h2>
           <div className={s.list}>
             <AnimatePresence mode="popLayout">
-              {kids.map((k) => <GoalCard key={k.id} goal={k} tree={tree} showPeriod />)}
+              {kids.map((k) => <GoalCard key={k.id} goal={k} tree={tree} byId={byId} showPeriod />)}
             </AnimatePresence>
             {kids.length === 0 && (
               <div className={s.empty}><Cherries size={80} /><p>Desglósala en {ch === 'month' ? 'metas mensuales' : ch === 'week' ? 'metas semanales' : 'pasos del día'}.</p></div>

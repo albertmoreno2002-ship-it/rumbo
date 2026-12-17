@@ -24,3 +24,4 @@
 .subAdd { display: flex; gap: 8px; margin-top: 6px; }
 .list { display: grid; gap: 12px; }
 .empty { display: grid; justify-items: center; text-align: center; gap: 6px; color: var(--ink-soft); padding: 8px; }
+.titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }

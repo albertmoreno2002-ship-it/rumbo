@@ -1,5 +1,8 @@
 import { AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion';
 import { classify, rescheduleCount } from '../lib/reminders';
+import { reminderPriority } from '../lib/priority';
+import { ArtBadge } from './ArtBadge';
+import { artFor } from '../lib/artFor';
 import { relativeDue } from '../lib/format';
 import type { Reminder } from '../lib/types';
 import { completeReminderById } from '../db/repo';
@@ -13,6 +16,7 @@ import s from './reminders.module.css';
 const THRESHOLD = 96;
 
 function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTitle?: string }) {
+  const imp = reminderPriority(r, now);
   const resolver = useResolver();
   const celebrate = useCelebrate();
   const view = classify(r, now);
@@ -39,6 +43,7 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
       <motion.div className={`${s.bg} ${s.bgMove}`} style={{ opacity: bgMove }} aria-hidden="true">Reschedule <Icon name="clock" size={22} /></motion.div>
       <motion.div
         className={`${s.card} ${view === 'overdue' ? s.overdue : ''}`}
+        data-imp={imp}
         style={{ x }}
         drag="x"
         dragDirectionLock
@@ -50,6 +55,7 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
         }}
       >
         <div className={s.head}>
+          <ArtBadge art={artFor(`${r.title} ${goalTitle ?? ''}`)} imp={imp} size={44} />
           <h3 className={s.title}>{r.title}</h3>
           <span className={s.pts}>+{r.points}</span>
         </div>

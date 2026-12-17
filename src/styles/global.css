@@ -26,6 +26,10 @@
   --pink-ink: #ffffff;
   --pink-soft: #ffd5e6;
   --good: #2f6a49;
+  /* Importancia: rosa vivo = alta · ámbar = media · salvia calmada = baja */
+  --imp-high: #e8247c; --imp-high-soft: #ffd3e4;
+  --imp-mid: #eeaa1c; --imp-mid-soft: #ffeab3;
+  --imp-low: #5fa58f; --imp-low-soft: #d6ede4;
   --shadow: 3px 3px 0 var(--ink);
   --shadow-sm: 2px 2px 0 var(--ink);
   --radius: 18px;
@@ -48,6 +52,9 @@
   --pink-ink: #1a0f15;
   --pink-soft: #4a2037;
   --good: #8fd1a8;
+  --imp-high: #ff5c9e; --imp-high-soft: #4a2037;
+  --imp-mid: #f5bf4a; --imp-mid-soft: #4a3a14;
+  --imp-low: #7cc4ac; --imp-low-soft: #1f3d35;
   --shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55);
   --grain: 0.12;
@@ -92,3 +99,8 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Color = importancia. Cualquier elemento con data-imp toma su color. */
+[data-imp='high'] { --imp: var(--imp-high); --imp-soft: var(--imp-high-soft); }
+[data-imp='mid'] { --imp: var(--imp-mid); --imp-soft: var(--imp-mid-soft); }
+[data-imp='low'] { --imp: var(--imp-low); --imp-soft: var(--imp-low-soft); }

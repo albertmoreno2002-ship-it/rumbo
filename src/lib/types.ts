@@ -19,6 +19,8 @@ export interface Subtask {
   done: boolean;
 }
 
+export type Priority = 'high' | 'mid' | 'low';
+
 export interface Goal extends Base {
   title: string;
   why: string;
@@ -33,6 +35,8 @@ export interface Goal extends Base {
   status: GoalStatus;
   subtasks: Subtask[];
   order: number;
+  /** Importancia. Si falta, hereda la de la meta madre; sin madre, «media». */
+  priority?: Priority;
   rescheduledFrom?: string | null;
 }
 

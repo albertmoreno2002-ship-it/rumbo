@@ -45,7 +45,7 @@
 
 /* ── Barra de progreso ── */
 .track { height: 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper-3); overflow: hidden; }
-.fill { height: 100%; background: var(--pink); border-right: 2px solid var(--line); border-radius: 0 999px 999px 0; }
+.fill { height: 100%; background: var(--imp, var(--pink)); border-right: 2px solid var(--line); border-radius: 0 999px 999px 0; }
 .fillDone { background: var(--forest-2); }
 .fillZero { border-right: 0; }
 
@@ -76,3 +76,13 @@
   display: inline-grid; place-items: center; width: 40px; height: 40px;
   border: 2px solid var(--line); border-radius: 50%; background: var(--paper-2); color: var(--ink);
 }
+
+/* Cinta lateral de importancia */
+.card[data-imp] { padding-left: 26px; overflow: hidden; }
+.card[data-imp]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--imp); border-right: 2px solid var(--line); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--imp); border: 1.5px solid var(--line); display: inline-block; }
+.impBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--paper-2); font-family: var(--font-display); font-weight: 600; }
+.impBtn i { width: 14px; height: 14px; border-radius: 50%; background: var(--imp); border: 2px solid var(--line); }
+.impOn { background: var(--imp-soft); box-shadow: var(--shadow-sm); }

@@ -9,7 +9,7 @@ import {
   completeReminder, createReminder, markNotDone, rescheduleReminder, type Result,
 } from '../lib/reminders';
 import type {
-  Category, DayPlan, Goal, GoalStatus, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
+  Category, DayPlan, Goal, GoalStatus, Priority, Habit, HabitKind, HabitLog, PointEvent, Reason, Reminder, Review, Subtask,
 } from '../lib/types';
 import type { Horizon } from '../lib/dates';
 
@@ -26,6 +26,7 @@ export interface GoalInput {
   parentId?: string | null;
   category?: Category;
   points?: number;
+  priority?: Priority;
 }
 
 export async function createGoal(input: GoalInput): Promise<Goal> {
@@ -43,6 +44,7 @@ export async function createGoal(input: GoalInput): Promise<Goal> {
     status: 'pending',
     subtasks: [],
     order: t,
+    ...(input.priority ? { priority: input.priority } : {}),
     createdAt: t,
     updatedAt: t,
   };

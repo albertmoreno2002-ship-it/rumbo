@@ -12,7 +12,7 @@ personas a quienes cuesta despertarse. Todo en español, con microcopy en inglé
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 75 tests
+npm test           # 82 tests
 npm run build      # genera dist/ (con service worker)
 npm run preview    # prueba la versión instalable en http://localhost:4173
 ```
@@ -36,6 +36,8 @@ npm run preview    # prueba la versión instalable en http://localhost:4173
 | **Recordatorios** | Nunca se descartan. "Reprogramar" exige fecha y hora **futuras**; "No hecho" exige un motivo de la lista. Los vencidos salen solos al abrir la app (y al volver tras 5 min en segundo plano); la hoja se puede cerrar, pero el recordatorio sigue vencido y en la insignia. |
 | **Insignia** | Nº de recordatorios vencidos + los de hoy aún abiertos. |
 | **Fallar no resta** | No hay puntos negativos. Lo no hecho se ve (días en rosa, Recuento, historial). |
+| **Color = importancia** | Cada meta tiene importancia **Alta (rosa vivo) · Media (ámbar) · Baja (salvia calmada)**; las hijas la heredan si no tienen la suya. Se ve en la cinta lateral de la tarjeta, en la barra de progreso y en el fondo del dibujo, y las listas van ordenadas de alta a baja. En recordatorios el mismo color indica urgencia: vencido = rosa, de hoy = ámbar, futuro = salvia. Por eso las pestañas de carpeta y los chips de categoría son neutros: el color solo significa importancia. |
+| **Dibujos por tema** | Cada meta, recordatorio y la meta principal llevan un dibujo a línea elegido por palabras del título y, si no hay pistas, por su categoría: cámara (fotografía), pizza (comida/subir de peso), pesas (ejercicio), zapatilla (resistencia), avión o Torre Eiffel (viajes/París), casa (mudanza), coche, monedas (ahorro), globos de diálogo (inglés), megáfono (publicidad), maletín (clientes)… Ver `src/lib/artFor.ts`. |
 | **Antes de 2027** | Hoy es 17 dic 2026: el tablero arranca en 2027 y las pestañas Mes/Semana abren en enero de 2027 hasta que llegue la fecha. |
 
 ### Modelo de datos (Dexie / Firestore `users/{uid}/{tabla}/{id}`)
@@ -120,7 +122,7 @@ La app también declara *shortcuts* en el manifest (Arranque, Cierre, Hoy) que C
 
 ## Verificación
 
-- `npm run build` ✔ · `npm test` ✔ (75 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, reglas de recordatorios, motivos, repasos, copia de seguridad y base de datos con `fake-indexeddb`).
+- `npm run build` ✔ · `npm test` ✔ (82 tests: semanas ISO y cambio de año, progreso padre-hijo, puntos/niveles, rachas, reglas de recordatorios, motivos, repasos, copia de seguridad y base de datos con `fake-indexeddb`).
 - **Sin conexión**: probado con `npm run preview`: tras la primera carga se instala el service worker (18 recursos en caché), se apagó el servidor, se recargó y la app arrancó con todos sus datos.
 - APIs revisadas contra la documentación oficial o los tipos instalados de cada librería: Badging (MDN), notificaciones web en iOS (WebKit), Firebase Auth/Firestore (documentación + tipos del SDK, incluido `auth/credential-already-in-use`), `importScripts` de Workbox (tipos de `workbox-build`), despliegue de Vite en GitHub Pages.
 - **No verificado**: el flujo real de Atajos en un iPhone, el inicio de sesión con Google contra un proyecto real de Firebase, ni notificaciones/insignia en un dispositivo físico (no tengo acceso a ellos desde aquí).

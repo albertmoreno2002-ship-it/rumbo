@@ -18,3 +18,5 @@
   flex: none; width: 34px; height: 34px; margin-top: 2px; display: grid; place-items: center;
   font-size: 0.65rem; font-weight: 700; border-radius: 50%; border: 2px dashed var(--ink-soft); color: var(--ink-soft);
 }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.top .title { flex: 1; }

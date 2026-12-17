@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, type Category, type Goal } from '../lib/types';
+import { CATEGORIES, type Category, type Goal, type Priority } from '../lib/types';
 import { CATEGORY_META } from '../lib/categories';
 import { parentHorizon, periodLabel, type Horizon } from '../lib/dates';
 import { createGoal, updateGoal } from '../db/repo';
-import { Button, Chip, ErrorText, Field, Input, Row, Select, Sheet, Textarea } from './kit';
+import { Button, Chip, ErrorText, Field, Input, PriorityPicker, Row, Select, Sheet, Textarea } from './kit';
 import { PeriodStepper } from './PeriodStepper';
 
 export interface GoalFormDefaults {
@@ -23,6 +23,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
   const [period, setPeriod] = useState('2027');
   const [parentId, setParentId] = useState<string>('');
   const [points, setPoints] = useState(10);
+  const [priority, setPriority] = useState<Priority>('mid');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
     setPeriod(initial?.period ?? defaults?.period ?? '2027');
     setParentId(initial?.parentId ?? defaults?.parentId ?? '');
     setPoints(initial?.points ?? 0);
+    setPriority(initial?.priority ?? goals.find((g) => g.id === (defaults?.parentId ?? ''))?.priority ?? 'mid');
   }, [open, initial, defaults]);
 
   const ph = parentHorizon(horizon);
@@ -46,9 +48,9 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
     if (!title.trim()) return setError('Ponle un título a la meta.');
     const pts = points > 0 ? points : undefined;
     if (initial) {
-      await updateGoal(initial.id, { title: title.trim(), why: why.trim(), category, period, parentId: parentId || null, points: pts ?? initial.points });
+      await updateGoal(initial.id, { title: title.trim(), why: why.trim(), category, period, parentId: parentId || null, points: pts ?? initial.points, priority });
     } else {
-      await createGoal({ title, why, horizon, period, parentId: parentId || null, category, points: pts });
+      await createGoal({ title, why, horizon, period, parentId: parentId || null, category, points: pts, priority });
     }
     onClose();
   }
@@ -69,6 +71,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
             </Row>
           )}
         </Field>
+        <Field label="Importancia (el color de la tarjeta)">{() => <PriorityPicker value={priority} onChange={setPriority} />}</Field>
         <Field label={`Periodo (${periodLabel(horizon, period)})`}>{() => <PeriodStepper horizon={horizon} period={period} onChange={setPeriod} />}</Field>
         {ph && (
           <Field label="Cuelga de (meta madre)">

@@ -1,6 +1,6 @@
 import { db } from './db';
 import { DEFAULT_GOAL_POINTS } from '../lib/points';
-import type { Category, Goal, Habit, Reminder } from '../lib/types';
+import type { Category, Goal, Habit, Priority, Reminder } from '../lib/types';
 import type { Horizon } from '../lib/dates';
 import { addDays, timeOnDay, toDayKey } from '../lib/dates';
 
@@ -59,6 +59,13 @@ const seeds: Seed[] = [
   { id: 'ag-m6', title: 'Lanzar la web de la agencia', horizon: 'month', period: '2027-06', parent: 'agencia', cat: 'negocio' },
 ];
 
+// Las hijas heredan la importancia de su meta anual.
+const PRIORITY_SEED: Record<string, Priority> = {
+  agencia: 'high', 'clientes-fijos': 'high', 'cinco-clientes': 'high',
+  paris: 'mid', camara: 'mid', mudanza: 'mid', ingles: 'mid', peso: 'mid',
+  resistencia: 'low', auto: 'low',
+};
+
 export function buildSeedGoals(): Goal[] {
   const id = (s: string) => `seed:${s}`;
   return seeds.map((s, i) => ({
@@ -74,6 +81,7 @@ export function buildSeedGoals(): Goal[] {
     status: 'pending',
     subtasks: [],
     order: i,
+    ...(PRIORITY_SEED[s.id] ? { priority: PRIORITY_SEED[s.id] } : {}),
     createdAt: 0,
     updatedAt: 0,
   }));

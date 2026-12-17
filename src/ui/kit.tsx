@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import s from './kit.module.css';
 import { Icon } from './Icons';
 import { CATEGORY_META } from '../lib/categories';
-import type { Category } from '../lib/types';
+import type { Category, Priority } from '../lib/types';
+import { PRIORITIES, PRIORITY_META } from '../lib/priority';
 
 const cx = (...a: Array<string | false | undefined | null>) => a.filter(Boolean).join(' ');
 
@@ -34,12 +35,31 @@ export function Chip({ children, color, on, onClick, title }: { children: ReactN
   return <span className={s.chip} style={style} title={title}>{children}</span>;
 }
 
-export const CategoryChip = ({ category }: { category: Category }) => (
-  <Chip color={CATEGORY_META[category].color}>{CATEGORY_META[category].label}</Chip>
-);
+// El color queda reservado para la importancia: la categoría va en neutro.
+export const CategoryChip = ({ category }: { category: Category }) => <Chip>{CATEGORY_META[category].label}</Chip>;
 
-export function Card({ children, tight, className, style, ...rest }: { children: ReactNode; tight?: boolean; className?: string; style?: CSSProperties } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx(s.card, tight && s.cardTight, className)} style={style} {...rest}>{children}</div>;
+export function PriorityPicker({ value, onChange }: { value: Priority; onChange: (p: Priority) => void }) {
+  return (
+    <div className={s.row} role="radiogroup" aria-label="Importancia">
+      {PRIORITIES.map((p) => (
+        <button key={p} type="button" role="radio" aria-checked={value === p} data-imp={p} className={cx(s.impBtn, value === p && s.impOn)} onClick={() => onChange(p)} title={PRIORITY_META[p].hint}>
+          <i /> {PRIORITY_META[p].label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function PriorityLegend() {
+  return (
+    <div className={s.legend} aria-label="Leyenda de importancia">
+      {PRIORITIES.map((p) => <span key={p} data-imp={p}><i /> {PRIORITY_META[p].label}</span>)}
+    </div>
+  );
+}
+
+export function Card({ children, tight, className, style, imp, ...rest }: { children: ReactNode; tight?: boolean; className?: string; style?: CSSProperties; imp?: Priority } & React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx(s.card, tight && s.cardTight, className)} style={style} data-imp={imp} {...rest}>{children}</div>;
 }
 
 export function ProgressBar({ value, label }: { value: number; label?: string }) {

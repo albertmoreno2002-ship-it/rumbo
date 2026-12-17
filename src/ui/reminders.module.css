@@ -8,14 +8,16 @@
 .bgMove { background: var(--pink); color: var(--pink-ink); justify-content: flex-end; }
 .card {
   position: relative; background: var(--paper-2); border: 2px solid var(--line); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 12px 14px; display: grid; gap: 8px; touch-action: pan-y; cursor: grab;
+  box-shadow: var(--shadow); padding: 12px 14px 12px 24px; display: grid; gap: 8px; touch-action: pan-y; cursor: grab; overflow: hidden;
 }
+.card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--imp); border-right: 2px solid var(--line); }
 .overdue { border-color: var(--pink); animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse {
   0%, 100% { box-shadow: 3px 3px 0 var(--pink), 0 0 0 0 color-mix(in srgb, var(--pink) 45%, transparent); }
   50% { box-shadow: 3px 3px 0 var(--pink), 0 0 0 8px color-mix(in srgb, var(--pink) 0%, transparent); }
 }
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.head { display: flex; align-items: center; gap: 10px; }
+.head .title { flex: 1; }
 .title { font-size: 1.15rem; }
 .pts { font-weight: 700; color: var(--ink-soft); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

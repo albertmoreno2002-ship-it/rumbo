@@ -1,0 +1,2 @@
+.badge { flex: none; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 18px; background: var(--imp-soft); color: var(--ink); overflow: hidden; }
+.badge svg { height: auto; margin-top: 2px; }
