@@ -1,12 +1,20 @@
-import { HORIZONS, periodKeyFor, toDayKey, type Horizon } from './dates';
+import { HORIZONS, parseWeekKey, periodKeyFor, periodLabel, toDayKey, weekRangeLabel, type Horizon } from './dates';
 
-/** El tablero arranca en 2027; antes de esa fecha, el mes empieza en enero de 2027. */
+/** Periodo que se abre por defecto: el año del tablero (2027 como mínimo) y el mes y la semana reales de hoy. */
 export function defaultPeriod(h: Horizon, today = toDayKey()): string {
   if (h === 'year') return String(Math.max(2027, Number(today.slice(0, 4))));
   if (h === 'day') return today;
-  if (h === 'month') return periodKeyFor('month', today < '2027-01-01' ? '2027-01-04' : today);
-  // La semana es siempre la real: es lo que toca de verdad ahora.
+  // Mes y semana son siempre los reales, según la fecha del dispositivo.
+  if (h === 'month') return periodKeyFor('month', today);
   return periodKeyFor('week', today);
+}
+
+/** «Este mes» / «Esta semana» solo si el periodo mostrado es el de hoy; si no, su nombre («Enero 2027», «Semana 2 · 11–17 ene»). */
+export function periodKicker(h: 'month' | 'week', period: string, today = toDayKey()): string {
+  if (period === periodKeyFor(h, today)) return h === 'month' ? 'Este mes' : 'Esta semana';
+  if (h === 'week') return `Semana ${parseWeekKey(period).week} · ${weekRangeLabel(period)}`;
+  const label = periodLabel('month', period);
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 export const GOAL_NOUN: Record<Horizon, { one: string; many: string; adj: string }> = {

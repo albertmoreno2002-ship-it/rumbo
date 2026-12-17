@@ -64,9 +64,9 @@ describe('cambio de año', () => {
     expect(parentPeriod('week', '2027-W01')).toBe('2027-01');
     expect(parentPeriod('month', '2027-01')).toBe('2027');
   });
-  it('antes de 2027 el tablero y el mes arrancan en 2027 y la semana es la real', () => {
+  it('el tablero arranca en 2027, pero mes y semana son los reales de la fecha del dispositivo', () => {
     expect(defaultPeriod('year', '2026-12-17')).toBe('2027');
-    expect(defaultPeriod('month', '2026-12-17')).toBe('2027-01');
+    expect(defaultPeriod('month', '2026-12-17')).toBe('2026-12');
     expect(defaultPeriod('week', '2026-12-17')).toBe('2026-W51');
     expect(defaultPeriod('month', '2027-03-14')).toBe('2027-03');
     expect(defaultPeriod('year', '2028-03-01')).toBe('2028');

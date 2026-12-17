@@ -9,6 +9,7 @@ import { Sprout } from '../ui/Art';
 import { defaultPeriod } from '../lib/periods';
 import { remindersByDay } from '../lib/calendar';
 import { longDayLabel, type DayKey } from '../lib/dates';
+import { periodKicker } from '../lib/periods';
 import s from './pagehead.module.css';
 
 /** Mes: solo las metas mensuales del mes elegido; cada una enlaza a su meta madre. */
@@ -27,7 +28,7 @@ export function Mes() {
     <div className={s.page}>
       <section className={s.hero}>
         <div className={s.heroText}>
-          <p className={s.kicker}>Este mes</p>
+          <p className={s.kicker}>{periodKicker('month', period, today)}</p>
           <p className={s.sub}>{summaryText(list.length, done, overall)}</p>
         </div>
         <div className={s.art} aria-hidden="true"><Sprout size={96} /></div>
