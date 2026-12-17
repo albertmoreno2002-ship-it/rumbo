@@ -36,9 +36,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}', 'sw-extra.js'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
+        importScripts: ['sw-extra.js'],
       },
     }),
   ],

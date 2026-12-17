@@ -15,6 +15,9 @@ import { Lemon } from '../ui/Art';
 import { badgeSupported } from '../lib/badge';
 import { permission, requestPermission, type Perm } from '../lib/notify';
 import { usePending } from '../db/hooks';
+import { backupFileName, downloadJson, exportBackup, importBackup, parseBackup } from '../db/backup';
+import { enableSync, signInWithGoogle, signOutUser, syncNow, useSyncState } from '../sync/sync';
+import { ErrorText } from '../ui/kit';
 import s from './yo.module.css';
 
 function Avisos() {
@@ -93,6 +96,69 @@ function Repasos() {
   );
 }
 
+const STATUS_TEXT = {
+  unconfigured: 'Sin configurar', off: 'Apagada', connecting: 'Conectando…', synced: 'Sincronizado', syncing: 'Sincronizando…', offline: 'Sin conexión (se subirá al volver)', error: 'Error',
+} as const;
+
+function Nube() {
+  const st = useSyncState();
+  const [msg, setMsg] = useState('');
+  const run = async (fn: () => Promise<void>) => {
+    setMsg('');
+    try { await fn(); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
+  };
+  return (
+    <section className={s.section}>
+      <h2>Nube (Firebase)</h2>
+      <Card>
+        <p><strong>Estado:</strong> {STATUS_TEXT[st.status]}{st.lastSync ? ` · ${new Date(st.lastSync).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
+        {st.user && <p className="muted">{st.user.anonymous ? 'Sesión anónima (sin correo)' : `Cuenta: ${st.user.email ?? 'Google'}`}</p>}
+        {st.status === 'unconfigured' && <p className="muted" style={{ marginTop: 6 }}>Faltan las variables VITE_FIREBASE_* (mira el README). Mientras tanto, todo se guarda en este dispositivo.</p>}
+        <div className={s.btns} style={{ marginTop: 10 }}>
+          {st.status === 'off' && <Button variant="pink" size="small" onClick={() => run(enableSync)}>Activar sincronización</Button>}
+          {st.user && st.user.anonymous && <Button size="small" onClick={() => run(signInWithGoogle)}>Entrar con Google</Button>}
+          {st.user && <Button size="small" onClick={() => run(syncNow)}>Sincronizar ya</Button>}
+          {st.user && <Button size="small" variant="ghost" onClick={() => run(signOutUser)}>Apagar y salir</Button>}
+        </div>
+        <ErrorText>{msg || st.error}</ErrorText>
+      </Card>
+    </section>
+  );
+}
+
+function Copia() {
+  const [msg, setMsg] = useState('');
+  const [mode, setMode] = useState<'merge' | 'replace'>('merge');
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const backup = parseBackup(await file.text());
+      if (mode === 'replace' && !confirm('Esto BORRA lo que hay en este dispositivo y deja solo la copia. ¿Continuar?')) return;
+      const { imported } = await importBackup(backup, mode);
+      setMsg(`Importados ${imported} registros.`);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+  return (
+    <section className={s.section}>
+      <h2>Copia de seguridad</h2>
+      <Card>
+        <Button block onClick={async () => { downloadJson(backupFileName(), await exportBackup()); setMsg('Copia descargada.'); }}><Icon name="download" size={18} /> Exportar JSON</Button>
+        <Row style={{ margin: '12px 0 8px' }}>
+          <Chip on={mode === 'merge'} onClick={() => setMode('merge')}>Fusionar</Chip>
+          <Chip on={mode === 'replace'} onClick={() => setMode('replace')}>Reemplazar todo</Chip>
+        </Row>
+        <label className={s.file}>
+          <Icon name="upload" size={18} /> Importar JSON
+          <input type="file" accept="application/json,.json" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+        {msg && <p style={{ marginTop: 8 }}>{msg}</p>}
+      </Card>
+    </section>
+  );
+}
+
 export function Yo() {
   const habits = useHabits();
   const logs = useHabitLogs();
@@ -135,6 +201,10 @@ export function Yo() {
       <Ajustes />
 
       <Avisos />
+
+      <Nube />
+
+      <Copia />
 
       <PointsHistory open={history} onClose={() => setHistory(false)} />
       <HabitForm open={form.open} onClose={() => setForm({ open: false })} initial={form.initial} kind={form.kind} />

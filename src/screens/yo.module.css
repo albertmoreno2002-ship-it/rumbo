@@ -8,3 +8,5 @@
 .hStreak { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 700; }
 .hStreak svg { color: var(--pink); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.file { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 2px dashed var(--ink); border-radius: 999px; font-family: var(--font-display); font-weight: 600; cursor: pointer; position: relative; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
