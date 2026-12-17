@@ -9,7 +9,7 @@ import { PRIORITIES, PRIORITY_META } from '../lib/priority';
 const cx = (...a: Array<string | false | undefined | null>) => a.filter(Boolean).join(' ');
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'pink' | 'forest' | 'ghost' | 'danger' | 'plain';
+  variant?: 'accent' | 'forest' | 'ghost' | 'danger' | 'plain';
   size?: 'small' | 'big';
   block?: boolean;
 };

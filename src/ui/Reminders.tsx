@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform } from 'framer-mo
 import { classify, rescheduleCount } from '../lib/reminders';
 import { reminderPriority } from '../lib/priority';
 import { ArtBadge } from './ArtBadge';
-import { artFor } from '../lib/artFor';
+import { artMatch } from '../lib/artFor';
 import { relativeDue } from '../lib/format';
 import type { Reminder } from '../lib/types';
 import { completeReminderById } from '../db/repo';
@@ -55,7 +55,7 @@ function ReminderCard({ r, now, goalTitle }: { r: Reminder; now: number; goalTit
         }}
       >
         <div className={s.head}>
-          <ArtBadge art={artFor(`${r.title} ${goalTitle ?? ''}`)} imp={imp} size={44} />
+          <ArtBadge art={artMatch(r.title) ?? (goalTitle ? artMatch(goalTitle) : null) ?? 'calendar'} imp={imp} size={44} />
           <h3 className={s.title}>{r.title}</h3>
           <span className={s.pts}>+{r.points}</span>
         </div>

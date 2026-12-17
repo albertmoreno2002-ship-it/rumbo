@@ -89,7 +89,7 @@ export function GoalForm({ open, onClose, goals, initial, defaults }: { open: bo
         <ErrorText>{error}</ErrorText>
         <Row style={{ justifyContent: 'flex-end', marginTop: 8 }}>
           <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-          <Button variant="pink" type="submit">Guardar</Button>
+          <Button variant="accent" type="submit">Guardar</Button>
         </Row>
       </form>
     </Sheet>

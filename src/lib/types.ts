@@ -50,6 +50,8 @@ export interface Habit extends Base {
   target: number;
   icon: string;
   order: number;
+  /** Si existe, el hábito se muestra dentro de una tarjeta de grupo (p. ej. «Orden y espacios»). */
+  group?: string;
   archived?: boolean;
 }
 

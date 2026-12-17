@@ -1,8 +1,8 @@
-// Genera los iconos PNG de la PWA desde un SVG propio (montañas + sol rosa).
+// Genera los iconos PNG de la PWA desde un SVG propio (montañas + sol rojo-naranja).
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 
-const BG = '#f6efdf', INK = '#1d3b2a', PINK = '#e8247c';
+const BG = '#f6efdf', INK = '#1d3b2a', PINK = '#ff3d12';
 
 // Dibujo en un lienzo de 512; `scale` lo reduce hacia el centro (zona segura de iconos "maskable").
 const art = (scale) => `

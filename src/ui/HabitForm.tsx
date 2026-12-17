@@ -4,7 +4,7 @@ import { createHabit, updateHabit } from '../db/repo';
 import { Button, Chip, ErrorText, Field, Input, Row, Sheet } from './kit';
 import { Icon } from './Icons';
 
-const ICONS = ['dumbbell', 'box', 'list', 'video', 'camera', 'send', 'sun', 'star', 'flame', 'pulse'];
+const ICONS = ['dumbbell', 'shirt', 'box', 'broom', 'bath', 'pot', 'bed', 'list', 'video', 'camera', 'send', 'today', 'star', 'flame', 'pulse'];
 
 export function HabitForm({ open, onClose, initial, kind: kindProp }: { open: boolean; onClose: () => void; initial?: Habit; kind?: HabitKind }) {
   const [name, setName] = useState('');
@@ -55,7 +55,7 @@ export function HabitForm({ open, onClose, initial, kind: kindProp }: { open: bo
             <Row>
               {ICONS.map((i) => (
                 <button key={i} type="button" onClick={() => setIcon(i)} aria-pressed={icon === i} aria-label={i}
-                  style={{ width: 44, height: 44, borderRadius: 12, border: '2px solid var(--line)', background: icon === i ? 'var(--pink)' : 'var(--paper)', color: icon === i ? 'var(--pink-ink)' : 'var(--ink)', display: 'grid', placeItems: 'center' }}>
+                  style={{ width: 44, height: 44, borderRadius: 12, border: '2px solid var(--line)', background: icon === i ? 'var(--accent)' : 'var(--paper)', color: icon === i ? 'var(--accent-ink)' : 'var(--ink)', display: 'grid', placeItems: 'center' }}>
                   <Icon name={i} size={22} />
                 </button>
               ))}
@@ -67,7 +67,7 @@ export function HabitForm({ open, onClose, initial, kind: kindProp }: { open: bo
           {initial ? <Button variant="danger" onClick={async () => { await updateHabit(initial.id, { archived: true }); onClose(); }}>Archivar</Button> : <span />}
           <Row>
             <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-            <Button variant="pink" type="submit">Guardar</Button>
+            <Button variant="accent" type="submit">Guardar</Button>
           </Row>
         </Row>
       </form>

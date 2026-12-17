@@ -88,17 +88,41 @@ export function buildSeedGoals(): Goal[] {
 }
 
 export function buildSeedHabits(): Habit[] {
-  const mk = (id: string, name: string, kind: 'daily' | 'weekly', points: number, target: number, icon: string, order: number): Habit => ({
-    id: `seed:${id}`, name, kind, points, target, icon, order, createdAt: 0, updatedAt: 0,
+  const mk = (id: string, name: string, kind: 'daily' | 'weekly', points: number, target: number, icon: string, order: number, group?: string): Habit => ({
+    id: `seed:${id}`, name, kind, points, target, icon, order, ...(group ? { group } : {}), createdAt: 0, updatedAt: 0,
   });
+  const G = ORDEN_GROUP;
   return [
     mk('ejercicio', 'Ejercicio', 'daily', 10, 1, 'dumbbell', 0),
-    mk('orden', 'Orden (espacio y cosas)', 'daily', 10, 1, 'box', 1),
+    // «Orden (espacio y cosas)» se divide por zonas; cada una suma por separado.
+    mk('orden-ropa', 'Ropa', 'daily', 3, 1, 'shirt', 1.1, G),
+    mk('orden-cosas', 'Organizar', 'daily', 3, 1, 'box', 1.2, G),
+    mk('orden-limpieza', 'Limpieza', 'daily', 3, 1, 'broom', 1.3, G),
+    mk('orden-bano', 'Baño', 'daily', 3, 1, 'bath', 1.4, G),
+    mk('orden-cocina', 'Cocina', 'daily', 3, 1, 'pot', 1.5, G),
+    mk('orden-cuarto', 'Cuarto', 'daily', 3, 1, 'bed', 1.6, G),
     mk('organizacion', 'Organización (planificar y cumplir)', 'daily', 10, 1, 'list', 2),
     mk('videos', 'Crear videos', 'weekly', 30, 3, 'video', 3),
     mk('fotos', 'Tomar fotos', 'weekly', 20, 3, 'camera', 4),
     mk('prospectar', 'Prospectar clientes', 'weekly', 40, 5, 'send', 5),
   ];
+}
+
+export const ORDEN_GROUP = 'Orden y espacios';
+
+/** Dispositivos que ya sembraron el hábito único «Orden»: lo archiva y añade las zonas (una sola vez). */
+export async function migrateOrdenSplit(): Promise<void> {
+  if (await db.settings.get('local:orden-split')) return;
+  await db.transaction('rw', [db.habits, db.settings], async () => {
+    const old = await db.habits.get('seed:orden');
+    if (old && !old.archived && !old.deleted) {
+      for (const h of buildSeedHabits().filter((x) => x.group)) {
+        if (!(await db.habits.get(h.id))) await db.habits.put(h);
+      }
+      await db.habits.update('seed:orden', { archived: true, updatedAt: Date.now() });
+    }
+    await db.settings.put({ key: 'local:orden-split', value: true, updatedAt: Date.now() });
+  });
 }
 
 export function buildSeedReminders(nowMs = Date.now()): Reminder[] {
@@ -118,7 +142,10 @@ export function buildSeedReminders(nowMs = Date.now()): Reminder[] {
 /** Siembra una sola vez por dispositivo y solo si la base está vacía. */
 export async function seedIfNeeded(): Promise<boolean> {
   const done = await db.settings.get('local:seeded');
-  if (done) return false;
+  if (done) {
+    await migrateOrdenSplit();
+    return false;
+  }
   const empty = (await db.goals.count()) === 0 && (await db.habits.count()) === 0;
   await db.transaction('rw', [db.goals, db.habits, db.reminders, db.settings], async () => {
     if (empty) {
@@ -128,5 +155,6 @@ export async function seedIfNeeded(): Promise<boolean> {
     }
     await db.settings.put({ key: 'local:seeded', value: true, updatedAt: Date.now() });
   });
+  await migrateOrdenSplit();
   return empty;
 }

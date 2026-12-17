@@ -143,7 +143,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
               <ErrorText>{error}</ErrorText>
               <Row style={{ justifyContent: 'space-between', marginTop: 14 }}>
                 <Button variant="ghost" onClick={() => onMode('choose')}>Atrás</Button>
-                <Button variant="pink" type="submit">Reprogramar</Button>
+                <Button variant="accent" type="submit">Reprogramar</Button>
               </Row>
             </form>
           )}
@@ -165,7 +165,7 @@ function ResolveSheet({ id, mode, remaining, onClose, onMode }: { id: string | n
               <ErrorText>{error}</ErrorText>
               <Row style={{ justifyContent: 'space-between', marginTop: 10 }}>
                 <Button variant="ghost" onClick={() => onMode('choose')}>Atrás</Button>
-                <Button variant="pink" type="submit" disabled={!reason}>Guardar</Button>
+                <Button variant="accent" type="submit" disabled={!reason}>Guardar</Button>
               </Row>
             </form>
           )}

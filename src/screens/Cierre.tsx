@@ -126,7 +126,7 @@ export function Cierre() {
           {stillOpenToday.length > 0 ? (
             <Card className={s.warn}>
               <p>Quedan {stillOpenToday.length} pendiente{stillOpenToday.length > 1 ? 's' : ''} abiertos. Ciérralos antes de dormir: hecho, reprogramado o con su motivo.</p>
-              <Button variant="pink" onClick={() => resolver.openOverdue()}>Resolver ahora</Button>
+              <Button variant="accent" onClick={() => resolver.openOverdue()}>Resolver ahora</Button>
             </Card>
           ) : (
             <p className={s.ok}><Icon name="check" size={18} strokeWidth={3} /> Todo cerrado por hoy.</p>
@@ -177,7 +177,7 @@ export function Cierre() {
           </Field>
           <Row style={{ justifyContent: 'space-between' }}>
             <Button variant="ghost" onClick={() => setStep(1)}>Atrás</Button>
-            <Button variant="pink" size="big" onClick={() => void finish()}><Icon name="moon" size={22} /> Cerrar el día</Button>
+            <Button variant="accent" size="big" onClick={() => void finish()}><Icon name="moon" size={22} /> Cerrar el día</Button>
           </Row>
         </>
       )}

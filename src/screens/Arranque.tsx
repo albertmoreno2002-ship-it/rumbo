@@ -97,7 +97,7 @@ export function Arranque() {
       </section>
 
       <div className={s.go}>
-        <Button variant="pink" size="big" block onClick={() => void start()}>
+        <Button variant="accent" size="big" block onClick={() => void start()}>
           <Icon name="arrow" size={28} strokeWidth={3} /> Start
         </Button>
         {plan?.startedAt && <p className="muted">Ya empezaste hoy a las {hhmm(plan.startedAt)}. ¡Sigue así!</p>}

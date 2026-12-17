@@ -35,9 +35,42 @@ export function DailyHabits() {
     if (pts > 0) celebrate({ points: pts, label: h.name.split(' (')[0] });
   }
 
+  // Los hábitos con grupo se juntan en una sola tarjeta, en el sitio del primero.
+  const items: Array<Habit | { group: string; habits: Habit[] }> = [];
+  for (const h of habits) {
+    if (!h.group) { items.push(h); continue; }
+    const g = items.find((i): i is { group: string; habits: Habit[] } => 'group' in i && i.group === h.group && 'habits' in i);
+    if (g) g.habits.push(h); else items.push({ group: h.group, habits: [h] });
+  }
+
   return (
     <div className={s.list}>
-      {habits.map((h) => {
+      {items.map((item) => {
+        if ('habits' in item) {
+          const n = item.habits.filter((h) => done.has(`${h.id}:${today}`)).length;
+          return (
+            <Card key={`g:${item.group}`} tight className={s.group}>
+              <div className={s.groupHead}>
+                <div className={s.groupIco}><Icon name="home" size={22} /></div>
+                <div className={s.name}>{item.group}</div>
+                <span className={s.groupCount} aria-label={`${n} de ${item.habits.length} hechas hoy`}>{n}/{item.habits.length}</span>
+              </div>
+              <div className={s.zones}>
+                {item.habits.map((h) => {
+                  const on = done.has(`${h.id}:${today}`);
+                  return (
+                    <motion.button key={h.id} type="button" whileTap={{ scale: 0.94 }} className={`${s.zone} ${on ? s.zoneOn : ''}`} aria-pressed={on} onClick={() => void toggle(h)} aria-label={`${on ? 'Desmarcar' : 'Completar'} ${h.name} de hoy`}>
+                      <Icon name={on ? 'check' : h.icon} size={22} strokeWidth={on ? 3.2 : 2} />
+                      <span>{h.name}</span>
+                      <small>+{h.points}</small>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </Card>
+          );
+        }
+        const h = item;
         const isDone = done.has(`${h.id}:${today}`);
         const st = streaks.get(h.id);
         return (

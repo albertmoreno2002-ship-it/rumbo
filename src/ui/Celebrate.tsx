@@ -12,7 +12,7 @@ export const useCelebrate = () => useContext(Ctx);
 interface Particle { a: number; d: number; r: number; kind: 'star' | 'dot' | 'leaf'; color: string; size: number }
 interface Burst extends CelebrateOpts { id: number; parts: Particle[] }
 
-const COLORS = ['var(--pink)', 'var(--forest-2)', '#ffd96b', '#9fd3da', '#ffb3d1'];
+const COLORS = ['var(--accent)', 'var(--forest-2)', '#ffd96b', '#9fd3da', '#ffb08a'];
 let counter = 0;
 
 function makeParts(): Particle[] {

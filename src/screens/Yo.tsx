@@ -29,7 +29,7 @@ function Avisos() {
       <h2>Avisos e insignia</h2>
       <Card>
         <p><strong>Notificaciones:</strong> {label}</p>
-        {perm === 'default' && <Button variant="pink" style={{ marginTop: 10 }} onClick={async () => setPerm(await requestPermission())}><Icon name="bell" size={18} /> Activar notificaciones</Button>}
+        {perm === 'default' && <Button variant="accent" style={{ marginTop: 10 }} onClick={async () => setPerm(await requestPermission())}><Icon name="bell" size={18} /> Activar notificaciones</Button>}
         {perm !== 'granted' && <p className="muted" style={{ marginTop: 8, fontSize: '0.85rem' }}>Sin permiso, los recordatorios te aparecen como aviso dentro de la app y en la lista de «Hoy».</p>}
         <p style={{ marginTop: 10 }}><strong>Insignia del icono:</strong> {badgeSupported() ? `activa (${pending} ahora)` : `no disponible en este dispositivo; el contador (${pending}) se ve en la pestaña «Hoy»`}</p>
         <p className="muted" style={{ marginTop: 8, fontSize: '0.8rem' }}>En iPhone, las notificaciones y la insignia solo funcionan con la app instalada en la pantalla de inicio, y los avisos llegan mientras la app está abierta o en memoria.</p>
@@ -115,7 +115,7 @@ function Nube() {
         {st.user && <p className="muted">{st.user.anonymous ? 'Sesión anónima (sin correo)' : `Cuenta: ${st.user.email ?? 'Google'}`}</p>}
         {st.status === 'unconfigured' && <p className="muted" style={{ marginTop: 6 }}>Faltan las variables VITE_FIREBASE_* (mira el README). Mientras tanto, todo se guarda en este dispositivo.</p>}
         <div className={s.btns} style={{ marginTop: 10 }}>
-          {st.status === 'off' && <Button variant="pink" size="small" onClick={() => run(enableSync)}>Activar sincronización</Button>}
+          {st.status === 'off' && <Button variant="accent" size="small" onClick={() => run(enableSync)}>Activar sincronización</Button>}
           {st.user && st.user.anonymous && <Button size="small" onClick={() => run(signInWithGoogle)}>Entrar con Google</Button>}
           {st.user && <Button size="small" onClick={() => run(syncNow)}>Sincronizar ya</Button>}
           {st.user && <Button size="small" variant="ghost" onClick={() => run(signOutUser)}>Apagar y salir</Button>}

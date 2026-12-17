@@ -80,7 +80,7 @@ export function Recuento() {
                 {gg.items.map((r) => (
                   <div key={r.id} className={s.item}>
                     <span className={s.itemTitle}>{r.title}</span>
-                    <Chip color="#ffb3d1">{REASON_LABEL[r.reason!]}</Chip>
+                    <Chip color="var(--accent-soft)">{REASON_LABEL[r.reason!]}</Chip>
                     {r.reasonNote && <q className={s.note}>{r.reasonNote}</q>}
                   </div>
                 ))}

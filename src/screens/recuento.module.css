@@ -10,7 +10,7 @@
 .barRow { display: grid; grid-template-columns: 8.5rem 1fr 2ch; gap: 8px; align-items: center; font-size: 0.85rem; }
 .barLabel { font-weight: 700; line-height: 1.15; }
 .track { height: 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--paper-3); overflow: hidden; }
-.fill { height: 100%; background: var(--pink); }
+.fill { height: 100%; background: var(--accent); }
 .barNum { font-weight: 700; text-align: right; }
 .slip { padding: 4px 0; }
 .week { display: grid; gap: 10px; }

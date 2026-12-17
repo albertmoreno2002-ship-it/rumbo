@@ -3,7 +3,7 @@
   border: 2px solid var(--line); border-radius: 999px; background: var(--paper-2); box-shadow: var(--shadow-sm);
   font-family: var(--font-display); font-size: 1rem;
 }
-.chip svg { color: var(--pink); fill: var(--pink); }
+.chip svg { color: var(--accent); fill: var(--accent); }
 .lvl { font-size: 0.78rem; font-weight: 600; background: var(--forest); color: var(--paper-2); padding: 1px 8px; border-radius: 999px; }
 [data-theme='dark'] .lvl { color: #0f1a14; }
 .summary { display: grid; gap: 8px; margin-bottom: 8px; }
@@ -14,7 +14,7 @@
 .bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; padding: 4px 0; border-bottom: 2px solid var(--line); margin-bottom: 10px; }
 .barCol { flex: 1; display: flex; align-items: flex-end; }
 .bar { width: 100%; background: var(--forest-2); border-radius: 4px 4px 0 0; border: 1.5px solid var(--line); border-bottom: 0; transition: height 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
-.today { background: var(--pink); }
+.today { background: var(--accent); }
 .streakNote { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 10px; }
 .list { display: grid; gap: 14px; margin-top: 8px; }
 .dayHead { display: flex; justify-content: space-between; font-size: 1rem; padding-bottom: 4px; border-bottom: 1.5px dashed var(--ink-soft); margin-bottom: 4px; }

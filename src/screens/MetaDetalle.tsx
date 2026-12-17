@@ -38,7 +38,7 @@ export function MetaDetalle() {
       <Card>
         <h2>Meta no encontrada</h2>
         <p className="muted">Puede que se haya eliminado.</p>
-        <Button onClick={() => nav('/')} variant="pink" style={{ marginTop: 12 }}>Volver al tablero</Button>
+        <Button onClick={() => nav('/')} variant="accent" style={{ marginTop: 12 }}>Volver al tablero</Button>
       </Card>
     );
   }
@@ -111,7 +111,7 @@ export function MetaDetalle() {
         {!leafNoSubs && <p className={s.note}>El avance se calcula con sus {kids.length ? 'metas hijas' : ''}{kids.length && goal.subtasks.length ? ' y ' : ''}{goal.subtasks.length ? 'subtareas' : ''}.</p>}
         <Row>
           {!parts && (
-            <Button variant={status === 'done' ? 'plain' : 'pink'} onClick={toggleDone}>
+            <Button variant={status === 'done' ? 'plain' : 'accent'} onClick={toggleDone}>
               <Icon name={status === 'done' ? 'undo' : 'check'} size={18} strokeWidth={3} /> {status === 'done' ? 'Reabrir' : 'Done'}
             </Button>
           )}
@@ -179,7 +179,7 @@ export function MetaDetalle() {
         <PeriodStepper horizon={goal.horizon} period={movePeriod} onChange={setMovePeriod} />
         <Row style={{ justifyContent: 'flex-end', marginTop: 16 }}>
           <Button variant="ghost" onClick={() => setMoveOpen(false)}>Cancelar</Button>
-          <Button variant="pink" disabled={movePeriod === goal.period} onClick={async () => { await rescheduleGoal(goal.id, movePeriod); setMoveOpen(false); }}>Mover</Button>
+          <Button variant="accent" disabled={movePeriod === goal.period} onClick={async () => { await rescheduleGoal(goal.id, movePeriod); setMoveOpen(false); }}>Mover</Button>
         </Row>
       </Sheet>
 

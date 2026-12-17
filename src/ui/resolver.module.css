@@ -2,12 +2,12 @@
 .what { display: grid; gap: 6px; justify-items: start; }
 .what h3 { font-size: 1.5rem; }
 .when { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--ink-soft); }
-.late { color: var(--pink); }
+.late { color: var(--accent); }
 .queue { font-size: 0.85rem; color: var(--ink-soft); }
 .choose { display: grid; gap: 10px; }
 .reasons { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
 .reason { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper-2); font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.15s; }
-.reason input { accent-color: var(--pink); width: 20px; height: 20px; }
-.reasonOn { background: var(--pink); color: var(--pink-ink); transform: scale(1.02); }
+.reason input { accent-color: var(--accent); width: 20px; height: 20px; }
+.reasonOn { background: var(--accent); color: var(--accent-ink); transform: scale(1.02); }
 .reasonOn input { accent-color: var(--paper-2); }

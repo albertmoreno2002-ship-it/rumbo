@@ -73,7 +73,7 @@ export function Metas() {
               </div>
             )}
           </div>
-          <Button variant="pink" block onClick={() => setFormOpen(true)}>
+          <Button variant="accent" block onClick={() => setFormOpen(true)}>
             <Icon name="plus" size={20} strokeWidth={3} /> Nueva meta {NOUN[h]}
           </Button>
         </div>

@@ -21,13 +21,13 @@
   --line: #1d3b2a;
   --forest: #1d3b2a;
   --forest-2: #2f6a49;
-  --pink: #e8247c;
-  --pink-ink: #ffffff;
-  --pink-soft: #ffd5e6;
+  --accent: #ff3d12;
+  --accent-ink: #ffffff;
+  --accent-soft: #ffd9cb;
   --good: #2f6a49;
-  /* Importancia: rosa vivo = alta · ámbar = media · salvia calmada = baja */
-  --imp-high: #e8247c; --imp-high-soft: #ffd3e4;
-  --imp-mid: #eeaa1c; --imp-mid-soft: #ffeab3;
+  /* Importancia: rojo-naranja neón = alta · amarillo ámbar = media · salvia calmada = baja */
+  --imp-high: #ff3d12; --imp-high-soft: #ffd9cb;
+  --imp-mid: #f0b400; --imp-mid-soft: #fff0b8;
   --imp-low: #5fa58f; --imp-low-soft: #d6ede4;
   --shadow: 3px 3px 0 var(--ink);
   --shadow-sm: 2px 2px 0 var(--ink);
@@ -47,12 +47,12 @@
   --line: #f3ead6;
   --forest: #8fd1a8;
   --forest-2: #6ab88a;
-  --pink: #ff5c9e;
-  --pink-ink: #1a0f15;
-  --pink-soft: #4a2037;
+  --accent: #ff6a3d;
+  --accent-ink: #1f0b04;
+  --accent-soft: #4d2315;
   --good: #8fd1a8;
-  --imp-high: #ff5c9e; --imp-high-soft: #4a2037;
-  --imp-mid: #f5bf4a; --imp-mid-soft: #4a3a14;
+  --imp-high: #ff6a3d; --imp-high-soft: #4d2315;
+  --imp-mid: #f7c948; --imp-mid-soft: #4a3a14;
   --imp-low: #7cc4ac; --imp-low-soft: #1f3d35;
   --shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55);
@@ -87,8 +87,8 @@ p { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; border-radius: 6px; }
-::selection { background: var(--pink); color: var(--pink-ink); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .display { font-family: var(--font-display); font-weight: 900; }

@@ -12,20 +12,32 @@
 .week { display: flex; gap: 4px; }
 .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.62rem; font-weight: 700; border: 1.5px dashed var(--ink-soft); color: var(--ink-soft); }
 .dotOk { background: var(--forest-2); border: 1.5px solid var(--line); color: #fff; }
-.dotMiss { border-style: solid; border-color: var(--pink); color: var(--pink); background: var(--pink-soft); }
+.dotMiss { border-style: solid; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .dotToday { outline: 2px solid var(--line); outline-offset: 1px; }
 .side { display: grid; justify-items: end; gap: 2px; font-size: 0.78rem; }
 .streak { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-display); font-weight: 900; font-size: 1rem; color: var(--ink-soft); }
-.hot { color: var(--pink); }
-.hot svg { fill: var(--pink); }
+.hot { color: var(--accent); }
+.hot svg { fill: var(--accent); }
 .pts { font-weight: 700; color: var(--ink-soft); }
 .best { color: var(--ink-soft); }
 .pips { display: flex; align-items: center; gap: 6px; }
 .pip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); }
-.pipOn { background: var(--pink); }
+.pipOn { background: var(--accent); }
 .count { font-weight: 700; margin-left: 4px; }
 .hint { font-size: 0.75rem; color: var(--ink-soft); }
 .stepper { display: flex; gap: 6px; margin-top: 4px; }
 .stepper button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); font-family: var(--font-display); font-weight: 900; font-size: 1.2rem; line-height: 1; }
-.stepper button:last-child { background: var(--pink); color: var(--pink-ink); }
+.stepper button:last-child { background: var(--accent); color: var(--accent-ink); }
 .stepper button:disabled { opacity: 0.35; }
+
+/* Tarjeta de grupo (p. ej. «Orden y espacios») */
+.group { display: grid; gap: 12px; }
+.groupHead { display: flex; align-items: center; gap: 12px; }
+.groupHead .name { flex: 1; }
+.groupIco { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); display: grid; place-items: center; }
+.groupCount { font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; }
+.zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.zone { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); box-shadow: var(--shadow-sm); font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; min-height: 78px; }
+.zone small { font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); font-size: 0.72rem; }
+.zoneOn { background: var(--forest-2); color: #fff; }
+.zoneOn small { color: #fff; opacity: 0.9; }

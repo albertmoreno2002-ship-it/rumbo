@@ -123,7 +123,7 @@ export async function createHabit(input: { name: string; kind: HabitKind; points
     kind: input.kind,
     points: input.points ?? (input.kind === 'daily' ? DEFAULT_HABIT_POINTS : DEFAULT_WEEKLY_POINTS),
     target: input.kind === 'weekly' ? Math.max(1, input.target ?? 3) : 1,
-    icon: input.icon ?? (input.kind === 'daily' ? 'sun' : 'star'),
+    icon: input.icon ?? (input.kind === 'daily' ? 'today' : 'star'),
     order: count,
     createdAt: t,
     updatedAt: t,
